@@ -38,6 +38,7 @@
   .bar{height:12px;background:var(--accent-soft);border-radius:999px;margin-top:10px;overflow:hidden}
   .bar>div{height:100%;background:linear-gradient(90deg,#7cc48c,#57bd8f);border-radius:999px;transition:width .5s ease}
   .next-note{font-size:.95rem;color:var(--muted);margin-top:8px}
+  .post-row{margin-top:12px}
   .name-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .island-name{font-weight:800;font-size:1.18rem;word-break:break-word}
   .resident-name{color:var(--muted);font-size:.92rem;word-break:break-word}
@@ -330,6 +331,9 @@
     </div>
     <div class="bar"><div id="xpBar" style="width:0%"></div></div>
     <div class="next-note" id="nextNote"></div>
+    <div class="row post-row">
+      <button type="button" id="postCopyBtn" class="ghost small">昨日の島を投稿用にコピー</button>
+    </div>
     <details class="name-edit">
       <summary>島と住人の名前を変える</summary>
       <form id="nameForm">
@@ -546,6 +550,11 @@
     var m = String(d.getMonth()+1).padStart(2,"0");
     var day = String(d.getDate()).padStart(2,"0");
     return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function yesterdayStr(now){
+    var d = new Date(now || new Date());
+    d.setDate(d.getDate() - 1);
+    return todayStr(d);
   }
   function uid(){ return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function isPlainObject(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
@@ -1164,6 +1173,209 @@
     state.residentName = resident || DEFAULT_RESIDENT_NAME;
     save(); render();
     toast(state.islandName + "と、住人の" + state.residentName + "。名前を保存しました。");
+  });
+
+
+  // SNS投稿用: 前日にできたこと・しなかった回数・増えた物を、島名とURLつきで組み立てる
+  function buildYesterdayPostText(date, url){
+    var xp = totalXp();
+    var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
+    var lines = [state.islandName + "（島レベル" + (unlocked + 1) + "・経験値" + xp + "）"];
+
+    var names = [], unknownDone = 0;
+    state.completions.filter(function(c){ return c.date === date; }).forEach(function(c){
+      var name = (typeof c.taskName === "string" && c.taskName.trim()) ? c.taskName.trim() : "";
+      if(!name){
+        var task = state.tasks.filter(function(t){ return t.id === c.taskId; })[0];
+        if(task) name = task.name;
+      }
+      if(!name){ unknownDone++; return; }
+      if(names.indexOf(name) === -1) names.push(name);
+    });
+    if(names.length || unknownDone){
+      var doneText = names.join("、");
+      if(unknownDone) doneText += (doneText ? "、ほか" : "") + unknownDone + "件";
+      lines.push("昨日できたこと: " + doneText);
+    }
+
+    var pauseParts = [], unknownPauses = 0;
+    state.restraintTasks.forEach(function(t){
+      var n = (state.restraintPauses[t.id] || {})[date] || 0;
+      if(n > 0) pauseParts.push(t.name + " " + n + "回");
+    });
+    Object.keys(state.restraintPauses).forEach(function(id){
+      var known = state.restraintTasks.some(function(t){ return t.id === id; });
+      if(!known) unknownPauses += state.restraintPauses[id][date] || 0;
+    });
+    if(unknownPauses > 0) pauseParts.push("しなかった " + unknownPauses + "回");
+    if(pauseParts.length) lines.push("したいけどしなかった: " + pauseParts.join("、"));
+
+    var grown = [];
+    MILESTONES.forEach(function(m){
+      var c = milestoneChoice(m);
+      if(c && c.date === date) grown.push(m.story);
+    });
+    if(grown.length) lines.push("島に増えたもの: " + grown.join("、"));
+
+    if(!names.length && !unknownDone && !pauseParts.length && !grown.length){
+      lines.push("昨日はお休みでした。島は減りません。");
+    }
+    lines.push("住人は" + state.residentName + "。島が少しずつ育っています。");
+    if(url) lines.push(url);
+    return lines.join("\n");
+  }
+
+  // 現在の島SVGを、島名とレベル入りのPNG（800x520）にする
+  function makeIslandPngBlob(){
+    return new Promise(function(resolve, reject){
+      var scene = document.getElementById("islandScene");
+      var clone = scene.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", "800");
+      clone.setAttribute("height", "520");
+      clone.removeAttribute("class");
+      clone.removeAttribute("id");
+      // 外部CSSは画像に含まれないので、表示状態をインラインで固定する
+      clone.querySelectorAll(".grow").forEach(function(g){
+        var on = g.classList.contains("on");
+        g.setAttribute("style", on ? "opacity:1" : "opacity:0");
+        g.removeAttribute("class");
+      });
+      clone.querySelectorAll(".bob,.resident,.wave").forEach(function(g){
+        g.removeAttribute("class");
+      });
+      var hat = clone.querySelector("#santaHat");
+      if(hat){
+        if(hat.hidden) hat.setAttribute("style", "display:none");
+        hat.removeAttribute("hidden");
+      }
+      var svgText = new XMLSerializer().serializeToString(clone);
+      var svgUrl = URL.createObjectURL(new Blob([svgText], {type:"image/svg+xml;charset=utf-8"}));
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var canvas = document.createElement("canvas");
+          canvas.width = 800; canvas.height = 520;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 800, 520);
+          URL.revokeObjectURL(svgUrl);
+          var xp = totalXp();
+          var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
+          var label = state.islandName + "　島レベル" + (unlocked + 1) + "・経験値" + xp;
+          ctx.font = "800 34px 'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif";
+          var w = Math.min(760, ctx.measureText(label).width + 44);
+          ctx.fillStyle = "rgba(13,33,41,.72)";
+          if(ctx.roundRect){
+            ctx.beginPath(); ctx.roundRect(20, 448, w, 54, 27); ctx.fill();
+          }else{
+            ctx.fillRect(20, 448, w, 54);
+          }
+          ctx.fillStyle = "#ffffff";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, 42, 476, 716);
+          if(canvas.toBlob){
+            canvas.toBlob(function(blob){
+              if(blob) resolve(blob); else reject(new Error("png"));
+            }, "image/png");
+          }else{
+            reject(new Error("png"));
+          }
+        }catch(e){
+          URL.revokeObjectURL(svgUrl);
+          reject(e);
+        }
+      };
+      img.onerror = function(){
+        URL.revokeObjectURL(svgUrl);
+        reject(new Error("svg"));
+      };
+      img.src = svgUrl;
+    });
+  }
+
+  function copyPlainText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return false; });
+    }
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var copied = false;
+    try{ copied = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    return Promise.resolve(copied);
+  }
+
+  document.getElementById("postCopyBtn").addEventListener("click", function(){
+    var btn = this;
+    var url = location.href.split(/[?#]/)[0];
+    var text = buildYesterdayPostText(yesterdayStr(), url);
+    btn.disabled = true;
+    makeIslandPngBlob().then(function(blob){
+      var file = null;
+      try{ file = new File([blob], "task-game-island.png", {type:"image/png"}); }catch(e){}
+      // 1. 共有シート（画像＋テキスト）
+      if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        return navigator.share({title: state.islandName, text: text, files:[file]}).then(function(){
+          toast("共有シートを開きました。投稿先を選んでください。");
+        }, function(err){
+          if(err && err.name === "AbortError"){
+            toast("共有をやめました。");
+            return null;
+          }
+          return copyImageAndText(blob, text);
+        });
+      }
+      return copyImageAndText(blob, text);
+    }, function(){
+      // 画像が作れなければテキストだけコピーする
+      return copyPlainText(text).then(function(copied){
+        toast(copied ? "投稿文をコピーしました（画像は作れませんでした）。"
+                     : "コピーできませんでした。");
+      });
+    }).then(function(){
+      btn.disabled = false;
+    }, function(){
+      btn.disabled = false;
+    });
+
+    function copyImageAndText(blob, text){
+      // 2. クリップボードに画像＋テキスト
+      if(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
+        var item;
+        try{
+          item = new ClipboardItem({
+            "image/png": blob,
+            "text/plain": new Blob([text], {type:"text/plain"})
+          });
+        }catch(e){ item = null; }
+        if(item){
+          return navigator.clipboard.write([item]).then(function(){
+            toast("島の絵と投稿文をコピーしました。貼り付けて投稿できます。");
+          }, function(){
+            return downloadAndCopy(blob, text);
+          });
+        }
+      }
+      return downloadAndCopy(blob, text);
+    }
+
+    function downloadAndCopy(blob, text){
+      // 3. テキストをコピーして、画像はダウンロード
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "task-game-island.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      return copyPlainText(text).then(function(copied){
+        toast(copied ? "投稿文をコピーし、島の絵をダウンロードしました。"
+                     : "島の絵をダウンロードしました。投稿文はコピーできませんでした。");
+      });
+    }
   });
 
   document.getElementById("shareBtn").addEventListener("click", function(){
