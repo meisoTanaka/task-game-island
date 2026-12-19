@@ -58,7 +58,15 @@
   .date-head p{margin:4px 0 0;color:var(--muted)}
   h2{font-size:1.08rem;margin:0 0 12px}
   h3{font-size:.98rem;margin:18px 0 4px}
-  .mastodon-card{display:flex;gap:14px;align-items:flex-start}
+  .restraint-card .icon-tile{width:48px;height:48px;border-radius:14px;font-size:1.35rem}
+  .restraint-head{display:flex;gap:12px;align-items:flex-start}
+  .restraint-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:12px 0;border-top:1px solid var(--line)}
+  .restraint-row:first-of-type{border-top:none}
+  .restraint-main{flex:1;min-width:120px}
+  .restraint-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .restraint-add input{font:inherit;padding:10px 12px;border:1px solid var(--line);
+    border-radius:12px;flex:1;min-width:140px;background:var(--input);color:var(--ink)}
   .icon-tile{flex:0 0 auto;width:56px;height:56px;border-radius:16px;display:flex;
     align-items:center;justify-content:center;font-size:1.55rem;background:#f5c86e}
   .task{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);
@@ -338,21 +346,24 @@
     <p>最小単位でOK。できなかった日も、島は減らないよ。</p>
   </div>
 
-  <section class="card mastodon-card" aria-label="マストドン、投稿しなかった">
-    <div class="icon-tile" aria-hidden="true">🌬️</div>
-    <div style="flex:1;min-width:0">
-    <h2>マストドン、投稿しなかった</h2>
-    <p class="pause-count" id="pauseCount"></p>
-    <div class="row">
-      <button type="button" id="pauseBtn">止まれた</button>
-      <button type="button" id="pauseUndo" class="ghost small">1回戻す</button>
-    </div>
-    <p class="pause-note">やりたくなったけど気づいて止まれたら、何回でも押せます。経験値は1回+2で、1日5回分まで。6回目からは回数だけ残ります。投稿しても減りません。</p>
-    </div>
-  </section>
-
   <section aria-label="今日のタスク">
     <div id="taskList"></div>
+  </section>
+
+  <section class="card restraint-card" aria-label="したいけど、しなかった">
+    <div class="restraint-head">
+      <div class="icon-tile" aria-hidden="true">🌬️</div>
+      <div style="flex:1;min-width:0">
+        <h2 style="margin-bottom:2px">したいけど、しなかった</h2>
+        <p class="pause-count" id="pauseCount" style="margin:0"></p>
+      </div>
+    </div>
+    <div id="restraintList"></div>
+    <form class="restraint-add" id="restraintAddForm">
+      <input id="restraintName" type="text" maxlength="20" placeholder="例：お菓子、ゲーム、夜更かし" aria-label="しなかったタスクの名前">
+      <button type="submit" class="ghost small">追加する</button>
+    </form>
+    <p class="pause-note">すべきでないけどしたいこと、気づいて止まれたら「しなかった」を押してください。何回でも押せます。経験値は合計で1回+2、1日5回分まで。6回目からは回数だけ残ります。してしまっても減りません。</p>
   </section>
 
 
@@ -545,7 +556,8 @@
     var out = {
       tasks: DEFAULT_TASKS.map(function(t){ return {id:uid(), name:t.name, minimum:t.minimum}; }),
       completions: [],
-      pauses: {},
+      restraintTasks: [{id:"r-sns", name:"SNS"}],
+      restraintPauses: {},
       guideDismissed: !!existed,
       islandName: DEFAULT_ISLAND_NAME,
       residentName: DEFAULT_RESIDENT_NAME,
@@ -577,11 +589,46 @@
         };
       });
     }
+    if(Array.isArray(s.restraintTasks)){
+      var seenNames = {};
+      out.restraintTasks = s.restraintTasks.filter(function(t){
+        if(!isPlainObject(t) || typeof t.name !== "string" || !t.name.trim()) return false;
+        var nm = t.name.trim().slice(0, 20);
+        if(seenNames[nm]) return false;
+        seenNames[nm] = true;
+        return true;
+      }).map(function(t){
+        return {
+          id: (typeof t.id === "string" && t.id) ? t.id : uid(),
+          name: t.name.trim().slice(0, 20)
+        };
+      });
+    }
+    if(isPlainObject(s.restraintPauses)){
+      Object.keys(s.restraintPauses).forEach(function(id){
+        if(!isPlainObject(s.restraintPauses[id])) return;
+        var byDate = {};
+        Object.keys(s.restraintPauses[id]).forEach(function(d){
+          var n = Math.floor(Number(s.restraintPauses[id][d]));
+          if(isFinite(n) && n > 0) byDate[d] = n;
+        });
+        if(Object.keys(byDate).length) out.restraintPauses[id] = byDate;
+      });
+    }
+    // 旧版の pauses（日付→回数）は、初期の「SNS」の記録として引き継ぐ
     if(isPlainObject(s.pauses)){
+      var legacy = {};
       Object.keys(s.pauses).forEach(function(d){
         var n = Math.floor(Number(s.pauses[d]));
-        if(isFinite(n) && n > 0) out.pauses[d] = n;
+        if(isFinite(n) && n > 0) legacy[d] = n;
       });
+      if(Object.keys(legacy).length){
+        var sns = out.restraintTasks.filter(function(t){ return t.name === "SNS"; })[0];
+        var legacyId = sns ? sns.id : "r-sns";
+        var merged = out.restraintPauses[legacyId] || {};
+        Object.keys(legacy).forEach(function(d){ merged[d] = (merged[d] || 0) + legacy[d]; });
+        out.restraintPauses[legacyId] = merged;
+      }
     }
     if(typeof s.guideDismissed === "boolean") out.guideDismissed = s.guideDismissed;
     if(typeof s.islandName === "string" && s.islandName.trim())
@@ -618,11 +665,23 @@
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
   }
 
+  // 「しなかった」はタスクが複数あっても、1日の合計で経験値の上限が決まる
+  function pauseTotalOn(date){
+    var n = 0;
+    Object.keys(state.restraintPauses).forEach(function(id){
+      n += state.restraintPauses[id][date] || 0;
+    });
+    return n;
+  }
   function totalXp(){
     var xp = 0;
     state.completions.forEach(function(c){ xp += c.xp || 0; });
-    Object.keys(state.pauses).forEach(function(d){
-      xp += Math.min(state.pauses[d], PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
+    var dates = {};
+    Object.keys(state.restraintPauses).forEach(function(id){
+      Object.keys(state.restraintPauses[id]).forEach(function(d){ dates[d] = true; });
+    });
+    Object.keys(dates).forEach(function(d){
+      xp += Math.min(pauseTotalOn(d), PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
     });
     return xp;
   }
@@ -774,15 +833,75 @@
     });
   }
 
-  function renderPause(){
+  function renderRestraint(){
     var t = todayStr();
-    var count = state.pauses[t] || 0;
-    var xp = Math.min(count, PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
+    var total = pauseTotalOn(t);
+    var xp = Math.min(total, PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
     document.getElementById("pauseCount").textContent =
-      count === 0 ? "今日はまだ0回です。"
-                  : "今日 " + count + "回止まれた（+" + xp + "経験値）" +
-                    (count >= PAUSE_XP_MAX_PER_DAY ? "。今日の経験値はいっぱい。ここからは記録だけ残ります。" : "");
-    document.getElementById("pauseUndo").disabled = count === 0;
+      total === 0 ? "今日はまだ0回です。"
+                  : "今日 合計" + total + "回しなかった（+" + xp + "経験値）" +
+                    (total >= PAUSE_XP_MAX_PER_DAY ? "。今日の経験値はいっぱい。ここからは記録だけ残ります。" : "");
+    var list = document.getElementById("restraintList");
+    list.innerHTML = "";
+    if(state.restraintTasks.length === 0){
+      var empty = document.createElement("p");
+      empty.className = "subnote";
+      empty.textContent = "まだありません。下の欄から、止めたいことを追加できます。";
+      list.appendChild(empty);
+      return;
+    }
+    state.restraintTasks.forEach(function(task){
+      var count = (state.restraintPauses[task.id] || {})[t] || 0;
+      var row = document.createElement("div");
+      row.className = "restraint-row";
+      var main = document.createElement("div");
+      main.className = "restraint-main";
+      var name = document.createElement("div");
+      name.className = "task-name";
+      name.textContent = task.name + "、しなかった";
+      var min = document.createElement("div");
+      min.className = "task-min";
+      min.textContent = count === 0 ? "今日はまだ0回" : "今日 " + count + "回";
+      main.appendChild(name); main.appendChild(min);
+      row.appendChild(main);
+
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "しなかった";
+      btn.addEventListener("click", function(){
+        var before = totalXp();
+        if(!state.restraintPauses[task.id]) state.restraintPauses[task.id] = {};
+        state.restraintPauses[task.id][t] = (state.restraintPauses[task.id][t] || 0) + 1;
+        save(); render();
+        var gained = totalXp() - before;
+        toast(gained > 0 ? task.name + "、しなかった。+" + gained + "経験値"
+                         : task.name + "、しなかった。記録に残しました。");
+      });
+      row.appendChild(btn);
+
+      var undo = document.createElement("button");
+      undo.type = "button"; undo.className = "ghost small"; undo.textContent = "1回戻す";
+      undo.disabled = count === 0;
+      undo.addEventListener("click", function(){
+        var byDate = state.restraintPauses[task.id];
+        if(!byDate || !byDate[t]) return;
+        byDate[t] -= 1;
+        if(byDate[t] <= 0) delete byDate[t];
+        if(Object.keys(byDate).length === 0) delete state.restraintPauses[task.id];
+        save(); render();
+      });
+      row.appendChild(undo);
+
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "delete-btn"; del.textContent = "削除";
+      del.setAttribute("aria-label", task.name + "を削除");
+      del.addEventListener("click", function(){
+        if(!confirm("「" + task.name + "」を外しますか？過去の記録と経験値は残ります。")) return;
+        state.restraintTasks = state.restraintTasks.filter(function(x){ return x.id !== task.id; });
+        save(); render();
+      });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
   }
 
   function renderHistory(){
@@ -795,7 +914,7 @@
     }
     var counts = days.map(function(date){
       var tasks = state.completions.filter(function(c){ return c.date === date; }).length;
-      var pauses = state.pauses[date] || 0;
+      var pauses = pauseTotalOn(date);
       return {date: date, tasks: tasks, pauses: pauses, total: tasks + pauses};
     });
     var max = Math.max(1, Math.max.apply(null, counts.map(function(c){ return c.total; })));
@@ -811,7 +930,7 @@
       bar.style.width = (c.total / max * 100) + "%";
       barWrap.appendChild(bar);
       var num = document.createElement("span");
-      num.textContent = c.total === 0 ? "—" : "できた " + c.tasks + " / 止まれた " + c.pauses;
+      num.textContent = c.total === 0 ? "—" : "できた " + c.tasks + " / しなかった " + c.pauses;
       row.appendChild(label); row.appendChild(barWrap); row.appendChild(num);
       wrap.appendChild(row);
     });
@@ -864,7 +983,7 @@
     return m ? Number(m[2]) + "月" + Number(m[3]) + "日" : null;
   }
   function storyEvents(){
-    // 物語には報酬の記録だけを書く（達成したタスクや止まれた記録は書かない）
+    // 物語には報酬の記録だけを書く（達成したタスクや「しなかった」記録は書かない）
     var events = [], order = 0;
     MILESTONES.forEach(function(m){
       var c = milestoneChoice(m);
@@ -908,25 +1027,24 @@
     renderDate();
     renderGuide();
     renderTasks();
-    renderPause();
+    renderRestraint();
     renderHistory();
     renderStory();
   }
 
-  document.getElementById("pauseBtn").addEventListener("click", function(){
-    var t = todayStr();
-    var before = totalXp();
-    state.pauses[t] = (state.pauses[t] || 0) + 1;
+  document.getElementById("restraintAddForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("restraintName");
+    var name = input.value.trim().slice(0, 20);
+    if(!name) return;
+    if(state.restraintTasks.some(function(t){ return t.name === name; })){
+      toast("「" + name + "」はもうあります。");
+      return;
+    }
+    state.restraintTasks.push({id: uid(), name: name});
     save(); render();
-    var gained = totalXp() - before;
-    toast(gained > 0 ? "止まれた。+" + gained + "経験値" : "止まれた。記録に残しました。");
-  });
-  document.getElementById("pauseUndo").addEventListener("click", function(){
-    var t = todayStr();
-    if(!state.pauses[t]) return;
-    state.pauses[t] -= 1;
-    if(state.pauses[t] <= 0) delete state.pauses[t];
-    save(); render();
+    input.value = "";
+    toast("「" + name + "、しなかった」を追加しました。");
   });
 
   document.getElementById("addForm").addEventListener("submit", function(e){
@@ -1027,7 +1145,8 @@
     }
     var data = (isPlainObject(parsed) && isPlainObject(parsed.data)) ? parsed.data : parsed;
     if(!isPlainObject(data) ||
-       !(Array.isArray(data.tasks) || Array.isArray(data.completions) || isPlainObject(data.pauses))){
+       !(Array.isArray(data.tasks) || Array.isArray(data.completions) || isPlainObject(data.pauses) ||
+         Array.isArray(data.restraintTasks) || isPlainObject(data.restraintPauses))){
       toast("読み込めませんでした。タスクゲームの記録ではないようです。");
       return;
     }
