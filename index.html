@@ -33,6 +33,13 @@
   .island-scene{display:block;width:100%;height:auto;touch-action:none;cursor:grab;
     user-select:none;-webkit-user-select:none}
   .island-scene.panning{cursor:grabbing}
+  .island-wrap{position:relative}
+  .island-copy-btn{position:absolute;top:2px;right:2px;width:48px;height:48px;min-height:48px;
+    padding:13px;background:transparent;border:none;box-shadow:none;border-radius:50%;
+    color:rgba(29,122,140,.55);line-height:0;touch-action:manipulation}
+  .island-copy-btn svg{display:block;width:100%;height:100%}
+  .island-copy-btn:active{color:rgba(23,80,95,.9);transform:none}
+  .island-copy-btn:focus-visible{outline:2px solid rgba(29,122,140,.55);outline-offset:-4px}
   .island-hint{padding:7px 14px;font-size:.8rem;color:var(--muted);background:var(--card);
     text-align:center}
   .placeable{cursor:grab}
@@ -186,6 +193,7 @@
   </section>
 
   <section class="card island-card" aria-label="島">
+    <div class="island-wrap">
     <svg class="island-scene" id="islandScene" viewBox="300 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -351,6 +359,10 @@
         </g>
       </g>
     </svg>
+    <button type="button" class="island-copy-btn" id="islandCopyBtn" aria-label="島の絵をコピー" title="島の絵をコピー">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    </div>
     <div class="island-hint">島はドラッグで見回せます。物や住人は長押しでつかんで移動できます。</div>
   </section>
 
@@ -1630,6 +1642,89 @@
     }else{
       fallback();
     }
+  });
+
+  // 島の絵コピー: 今見えている範囲（cameraX）を、ラベル入りPNGにする
+  function islandPngBlob(){
+    return new Promise(function(resolve, reject){
+      var scene = document.getElementById("islandScene");
+      var clone = scene.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("viewBox",
+        cameraX + " 0 " + VIEW_WIDTH + " " + WORLD_HEIGHT);
+      clone.setAttribute("width", "800");
+      clone.setAttribute("height", "520");
+      clone.removeAttribute("class");
+      clone.removeAttribute("id");
+      // CSSで隠れている物（未解放の報酬・♥・帽子）は絵にも出さない
+      clone.querySelectorAll(".grow:not(.on), .heart-pop").forEach(function(el){
+        el.parentNode.removeChild(el);
+      });
+      var hat = clone.querySelector("#santaHat");
+      var now = new Date();
+      if(hat && !(now.getMonth() === 11 && now.getDate() <= 25))
+        hat.parentNode.removeChild(hat);
+      var svgText = new XMLSerializer().serializeToString(clone);
+      var img = new Image();
+      img.onload = function(){
+        var canvas = document.createElement("canvas");
+        canvas.width = 800; canvas.height = 580;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#dff4f2";
+        ctx.fillRect(0, 0, 800, 580);
+        ctx.drawImage(img, 0, 0, 800, 520);
+        ctx.fillStyle = "#17323b";
+        ctx.font = "700 30px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(state.islandName + "（島レベル" + islandLevel() +
+          "・経験値" + totalXp() + "）", 400, 558);
+        if(canvas.toBlob){
+          canvas.toBlob(function(blob){
+            if(blob) resolve(blob); else reject(new Error("png"));
+          }, "image/png");
+        }else{
+          reject(new Error("png"));
+        }
+      };
+      img.onerror = function(){ reject(new Error("svg")); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+    });
+  }
+
+  document.getElementById("islandCopyBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    var btn = this;
+    btn.disabled = true;
+    islandPngBlob().then(function(blob){
+      function download(){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "task-game-island.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        toast("島の絵をダウンロードしました。");
+      }
+      if(navigator.clipboard && navigator.clipboard.write &&
+         typeof ClipboardItem !== "undefined"){
+        navigator.clipboard.write(
+          [new ClipboardItem({"image/png": blob})]
+        ).then(function(){
+          toast("島の絵をコピーしました。");
+        }, download);
+      }else{
+        download();
+      }
+    }, function(){
+      toast("島の絵を作れませんでした。");
+    }).then(function(){ btn.disabled = false; });
+  });
+  // アイコン上の操作が島のパン・長押し・配置に伝わらないようにする
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function(type){
+    document.getElementById("islandCopyBtn").addEventListener(type, function(e){
+      e.stopPropagation();
+    });
   });
 
   document.getElementById("placeLaterBtn").addEventListener("click", function(){
