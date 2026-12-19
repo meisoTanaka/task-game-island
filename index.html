@@ -7,84 +7,92 @@
 <meta name="description" content="最小単位のタスクをやると経験値が入り、島が少しずつ育つタスクゲーム。記録はブラウザの中だけに残ります。">
 <style>
   :root{
-    --bg:#e8f4f1; --card:#fffdf8; --ink:#27423c; --muted:#718a83;
-    --accent:#2e9e77; --accent-dark:#227a5c; --accent-soft:#dcf2e7;
-    --sand:#f6e3b4; --line:#dcebe2; --warn:#b4552d;
-    --shadow:0 6px 24px rgba(39,90,76,.10);
+    --bg:#e8f4f6; --card:#ffffff; --card2:#f2f9fa; --ink:#17323b; --muted:#5d7d87;
+    --accent:#1d7a8c; --accent-soft:#d9edf1; --line:#d3e6ea; --warn:#b4552d;
+    --shadow:0 6px 24px rgba(23,80,95,.10); --input:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d2129; --card:#16303b; --card2:#1b3946; --ink:#eef7f9; --muted:#9fc0ca;
+      --accent:#2b93a8; --accent-soft:#1e4552; --line:#274b58; --warn:#e8a184;
+      --shadow:0 6px 24px rgba(0,0,0,.35); --input:#102a34;
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-    background:linear-gradient(180deg,#dff2f2 0,#eef7ef 260px,var(--bg) 520px);
-    color:var(--ink); line-height:1.6; overflow-x:hidden;
-    -webkit-tap-highlight-color:transparent;
-  }
+  body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent}
   .wrap{max-width:620px;margin:0 auto;padding:14px 14px 48px}
   header{padding:4px 4px 12px}
-  header h1{font-size:1.45rem;margin:4px 0 2px;letter-spacing:.02em}
+  header h1{font-size:1.45rem;margin:4px 0 2px}
   header p{margin:0;color:var(--muted);font-size:.92rem}
   .card{background:var(--card);border:1px solid var(--line);border-radius:24px;
     padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-  .island-card{padding:0;overflow:hidden;border:none}
+  .island-card{padding:0;overflow:hidden;border:none;border-radius:28px}
   .island-scene{display:block;width:100%;height:auto}
-  .island-meta{padding:14px 18px 18px;background:var(--card)}
   .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .level{font-weight:800;font-size:1.12rem}
-  .xp{color:var(--muted);font-size:.92rem;font-weight:700}
-  .bar{height:12px;background:var(--accent-soft);border-radius:999px;margin-top:9px;overflow:hidden}
-  .bar > div{height:100%;background:linear-gradient(90deg,#57bd8f,var(--accent));
-    border-radius:999px;transition:width .5s ease}
-  .next-note{font-size:.88rem;color:var(--muted);margin-top:7px}
+  .level{font-weight:800;font-size:1.3rem}
+  .xp{color:var(--muted);font-size:1rem}
+  .xp b{color:var(--ink);font-size:1.3rem}
+  .bar{height:12px;background:var(--accent-soft);border-radius:999px;margin-top:10px;overflow:hidden}
+  .bar>div{height:100%;background:linear-gradient(90deg,#7cc48c,#57bd8f);border-radius:999px;transition:width .5s ease}
+  .next-note{font-size:.95rem;color:var(--muted);margin-top:8px}
+  .date-head{padding:6px 4px 12px}
+  .date-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .date-row h2{font-size:1.5rem;margin:0}
+  .today-count{color:var(--muted);font-size:1.02rem}
+  .date-head p{margin:4px 0 0;color:var(--muted)}
   h2{font-size:1.08rem;margin:0 0 12px}
   h3{font-size:.98rem;margin:18px 0 4px}
-  .task{display:flex;align-items:center;gap:10px;padding:12px;
-    background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:9px}
-  .task:last-child{margin-bottom:0}
+  .mastodon-card{display:flex;gap:14px;align-items:flex-start}
+  .icon-tile{flex:0 0 auto;width:56px;height:56px;border-radius:16px;display:flex;
+    align-items:center;justify-content:center;font-size:1.55rem;background:#f5c86e}
+  .task{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:22px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .task .icon-tile{width:48px;height:48px;border-radius:14px;font-size:1.35rem;background:var(--accent-soft)}
   .task-main{flex:1;min-width:0}
   .task-name{font-weight:800;word-break:break-word}
   .task-min{color:var(--muted);font-size:.88rem;word-break:break-word}
   button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--accent);
-    background:var(--accent);color:#fff;padding:10px 18px;font-weight:800;white-space:nowrap;
-    min-height:46px;box-shadow:0 3px 10px rgba(46,158,119,.22)}
+    background:var(--accent);color:#fff;padding:10px 20px;font-weight:800;white-space:nowrap;
+    min-height:46px;box-shadow:0 3px 10px rgba(29,122,140,.25)}
   button:active{transform:translateY(1px)}
   button:disabled{opacity:.5;cursor:default;box-shadow:none}
-  button.ghost{background:#fff;color:var(--accent-dark);box-shadow:none}
+  button.ghost{background:transparent;color:var(--accent);box-shadow:none}
   button.small{padding:6px 13px;font-size:.85rem;min-height:38px}
-  button.danger{background:#fff;color:var(--warn);border-color:#e8c9ba;font-weight:400;box-shadow:none}
-  .done-label{color:var(--accent-dark);background:var(--accent-soft);font-weight:800;
+  button.delete-btn{background:none;border:none;color:var(--muted);box-shadow:none;
+    font-size:.8rem;font-weight:400;padding:4px 2px;min-height:0}
+  .done-label{color:var(--accent);background:var(--accent-soft);font-weight:800;
     white-space:nowrap;border-radius:999px;padding:7px 12px}
   .pause-count{font-size:.98rem;margin:4px 0 12px;font-weight:700}
   .pause-note{color:var(--muted);font-size:.88rem;margin:10px 0 0}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   form.add{display:grid;gap:9px}
-  form.add input{font:inherit;padding:12px 14px;border:1px solid var(--line);
-    border-radius:14px;width:100%;background:#fff;color:var(--ink)}
+  form.add input,textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);
+    border-radius:14px;width:100%;background:var(--input);color:var(--ink)}
   .guide p{margin:0 0 10px;font-size:.94rem}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:var(--accent-soft);color:var(--accent-dark);border-color:transparent;
+  .chip{background:var(--accent-soft);color:var(--accent);border-color:transparent;
     padding:7px 13px;font-size:.86rem;font-weight:700;min-height:38px;box-shadow:none}
   .subnote{color:var(--muted);font-size:.88rem;margin:8px 0}
   .bulk{display:grid;gap:9px;margin-top:6px}
-  textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:14px;
-    width:100%;min-height:96px;resize:vertical;background:#fff;color:var(--ink)}
+  textarea{min-height:96px;resize:vertical}
   details{margin-top:10px}
-  details summary{cursor:pointer;color:var(--accent-dark);font-size:.92rem;font-weight:700}
+  details summary{cursor:pointer;color:var(--accent);font-size:.92rem;font-weight:700}
   details textarea{margin-top:9px;min-height:150px;font-size:.88rem}
   .history{display:grid;gap:5px}
   .hist-row{display:grid;grid-template-columns:3.4em 1fr auto;gap:9px;align-items:center;font-size:.88rem}
   .hist-bar{height:9px;background:var(--accent-soft);border-radius:999px;overflow:hidden}
-  .hist-bar > div{height:100%;background:var(--accent);border-radius:999px}
+  .hist-bar>div{height:100%;background:var(--accent);border-radius:999px}
   .hist-row.today .hist-date{font-weight:800}
   .backup{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
-    background:var(--ink);color:#fff;padding:11px 19px;border-radius:999px;opacity:0;
+    background:var(--ink);color:var(--bg);padding:11px 19px;border-radius:999px;opacity:0;
     pointer-events:none;transition:opacity .3s ease,transform .3s ease;max-width:92vw;
     text-align:center;font-size:.93rem;z-index:10;box-shadow:var(--shadow)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px;padding:0 8px}
-
-  /* 島のアニメーション */
   .grow{opacity:0;transform:scale(.55);transform-origin:center;transform-box:fill-box;
     transition:opacity .55s ease,transform .55s ease;pointer-events:none}
   .grow.on{opacity:1;transform:scale(1);animation:island-pop .6s ease}
@@ -96,14 +104,13 @@
   .wave{animation:wave-drift 5s ease-in-out infinite}
   @keyframes wave-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
   @media (prefers-reduced-motion: reduce){
-    .grow,.bob,.resident,.wave{animation:none !important;transition:none !important}
-    .bar > div,.toast{transition:none !important}
+    .grow,.bob,.resident,.wave{animation:none!important;transition:none!important}
+    .bar>div,.toast{transition:none!important}
   }
   @media (max-width:420px){
     .wrap{padding:10px 10px 42px}
     .card{border-radius:20px;padding:15px}
-    .island-meta{padding:13px 15px 16px}
-    .task{gap:8px;padding:11px}
+    .task{gap:9px;padding:12px}
     button{padding:10px 15px}
     .hist-row{grid-template-columns:3.1em 1fr auto;gap:7px}
   }
@@ -120,7 +127,7 @@
     <svg class="island-scene" id="islandScene" viewBox="0 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#bfe8f2"/><stop offset="1" stop-color="#e6f6ef"/>
+          <stop offset="0" stop-color="#a8ddef"/><stop offset="1" stop-color="#dff4f2"/>
         </linearGradient>
         <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#3aa6bd"/><stop offset="1" stop-color="#1d7a8c"/>
@@ -129,198 +136,153 @@
           <stop offset="0" stop-color="#8fd09b"/><stop offset="1" stop-color="#7cc48c"/>
         </linearGradient>
         <linearGradient id="body" x1="0.2" y1="1" x2="0.85" y2="0">
-          <stop offset="0" stop-color="#FFE6CC"/>
-          <stop offset="0.6" stop-color="#FFE0C6"/>
+          <stop offset="0" stop-color="#FFE6CC"/><stop offset="0.6" stop-color="#FFE0C6"/>
           <stop offset="1" stop-color="#FFD0B4"/>
         </linearGradient>
       </defs>
-
       <rect x="0" y="0" width="400" height="260" fill="url(#sky)"/>
-
-      <!-- 虹 750 -->
       <g class="grow" data-xp="750" fill="none" stroke-linecap="round">
-        <path d="M55 165 A150 150 0 0 1 355 165" stroke="#f28b82" stroke-width="9" opacity=".75"/>
-        <path d="M68 165 A137 137 0 0 1 342 165" stroke="#ffd970" stroke-width="9" opacity=".75"/>
-        <path d="M81 165 A124 124 0 0 1 329 165" stroke="#7cc48c" stroke-width="9" opacity=".75"/>
-        <path d="M94 165 A111 111 0 0 1 316 165" stroke="#6db3d8" stroke-width="9" opacity=".75"/>
+        <path d="M45 205 A165 165 0 0 1 375 205" stroke="#f28b82" stroke-width="8" opacity=".7"/>
+        <path d="M58 205 A152 152 0 0 1 362 205" stroke="#ffd970" stroke-width="8" opacity=".7"/>
+        <path d="M71 205 A139 139 0 0 1 349 205" stroke="#7cc48c" stroke-width="8" opacity=".7"/>
+        <path d="M84 205 A126 126 0 0 1 336 205" stroke="#6db3d8" stroke-width="8" opacity=".7"/>
       </g>
-
-      <circle cx="338" cy="42" r="34" fill="#ffd970" opacity=".28"/>
-      <circle cx="338" cy="42" r="21" fill="#ffd970"/>
-      <g fill="#ffffff" opacity=".92">
-        <ellipse cx="72" cy="44" rx="34" ry="13"/><ellipse cx="96" cy="38" rx="24" ry="11"/>
-        <ellipse cx="248" cy="30" rx="28" ry="10" opacity=".75"/>
+      <circle cx="340" cy="44" r="33" fill="#ffd970" opacity=".3"/>
+      <circle cx="340" cy="44" r="21" fill="#ffd970"/>
+      <g fill="#ffffff" opacity=".95">
+        <ellipse cx="72" cy="46" rx="34" ry="13"/><ellipse cx="97" cy="40" rx="24" ry="11"/>
+        <ellipse cx="242" cy="32" rx="28" ry="10" opacity=".8"/>
       </g>
-
-      <!-- 気球 550 -->
       <g class="grow" data-xp="550"><g class="bob">
-        <path d="M118 22 q22 -14 34 4 q10 16 -6 30 l-22 0 q-16 -16 -6 -34Z" fill="#f28bb4"/>
-        <path d="M130 14 q8 18 4 42 M146 16 q-4 18 -8 40" stroke="#ffffff" stroke-width="5" fill="none" opacity=".65"/>
-        <path d="M128 58 L134 70 M148 58 L142 70" stroke="#8a5a3b" stroke-width="2"/>
-        <rect x="131" y="70" width="14" height="10" rx="2" fill="#a9744f"/>
+        <path d="M112 26 q20 -13 32 4 q9 15 -6 28 l-20 0 q-15 -15 -6 -32Z" fill="#f28bb4"/>
+        <path d="M123 18 q8 17 4 40 M138 20 q-4 17 -7 38" stroke="#ffffff" stroke-width="5" fill="none" opacity=".65"/>
+        <path d="M121 60 L127 72 M140 60 L134 72" stroke="#8a5a3b" stroke-width="2"/>
+        <rect x="124" y="72" width="13" height="10" rx="2" fill="#a9744f"/>
       </g></g>
-
-      <rect x="0" y="158" width="400" height="102" fill="url(#sea)"/>
+      <rect x="0" y="205" width="400" height="55" fill="url(#sea)"/>
       <g class="wave" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
-        <path d="M18 190 q10 -7 20 0 q10 7 20 0"/>
-        <path d="M318 222 q10 -7 20 0 q10 7 20 0"/>
-        <path d="M42 238 q10 -7 20 0 q10 7 20 0"/>
+        <path d="M16 226 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M330 240 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M40 248 q9 -6 18 0 q9 6 18 0"/>
       </g>
-
-      <!-- 橋と小さな島 160 -->
       <g class="grow" data-xp="160">
-        <ellipse cx="362" cy="205" rx="34" ry="12" fill="#f6e3b4"/>
-        <path d="M334 203 Q362 178 390 203 Q362 214 334 203Z" fill="#8fd09b"/>
-        <path d="M292 207 Q322 188 350 202" stroke="#c96f4a" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <path d="M304 200 v9 M322 195 v10 M338 198 v9" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="368" cy="222" rx="30" ry="10" fill="#f6e3b4"/>
+        <path d="M344 220 Q368 200 392 220 Q368 229 344 220Z" fill="#8fd09b"/>
+        <path d="M318 218 Q342 202 362 216" stroke="#c96f4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M330 212 v8 M344 209 v9" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
       </g>
-
-      <ellipse cx="198" cy="210" rx="158" ry="39" fill="#f6e3b4"/>
-      <path d="M62 212 Q198 104 334 212 Q322 238 198 240 Q74 238 62 212Z" fill="url(#hill)"/>
-      <ellipse cx="150" cy="176" rx="58" ry="17" fill="#a5dcb0" opacity=".55"/>
-
-      <!-- 桜の大木 400 -->
+      <ellipse cx="205" cy="216" rx="152" ry="27" fill="#f6e3b4"/>
+      <path d="M78 208 Q105 128 205 122 Q305 128 332 208 Z" fill="url(#hill)"/>
       <g class="grow" data-xp="400">
-        <path d="M82 204 q3 -34 -4 -52 M80 176 q-14 -10 -24 -12 M81 168 q12 -14 24 -18" stroke="#7a4e30" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <circle cx="78" cy="132" r="30" fill="#f6b8cf"/>
-        <circle cx="52" cy="148" r="20" fill="#f9c9da"/><circle cx="105" cy="148" r="20" fill="#f9c9da"/>
-        <circle cx="66" cy="124" r="5" fill="#fff"/><circle cx="92" cy="140" r="5" fill="#fff"/>
+        <path d="M104 196 q2 -28 -3 -42 M102 172 q-12 -8 -20 -10 M103 166 q10 -11 20 -15" stroke="#7a4e30" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="100" cy="140" r="25" fill="#f6b8cf"/>
+        <circle cx="79" cy="153" r="16" fill="#f9c9da"/><circle cx="122" cy="153" r="16" fill="#f9c9da"/>
+        <circle cx="91" cy="133" r="4" fill="#fff"/><circle cx="112" cy="146" r="4" fill="#fff"/>
       </g>
-
-      <!-- 若木 10 -->
-      <g class="grow" data-xp="10">
-        <rect x="112" y="176" width="6" height="24" rx="3" fill="#8a5a3b"/>
-        <circle cx="115" cy="162" r="20" fill="#4da96b"/>
-        <circle cx="99" cy="173" r="13" fill="#5cb87c"/><circle cx="131" cy="173" r="13" fill="#5cb87c"/>
-      </g>
-
-      <!-- 小さな家 40 -->
-      <g class="grow" data-xp="40">
-        <rect x="142" y="168" width="46" height="36" rx="4" fill="#fff7e8"/>
-        <path d="M136 170 L165 146 L194 170Z" fill="#c96f4a"/>
-        <rect x="158" y="184" width="14" height="20" rx="3" fill="#8a5a3b"/>
-        <rect x="147" y="177" width="9" height="9" rx="2" fill="#bfe3ea"/>
-        <rect x="176" y="177" width="9" height="9" rx="2" fill="#bfe3ea"/>
-      </g>
-
-      <!-- お城 1000 -->
       <g class="grow" data-xp="1000">
-        <rect x="196" y="126" width="48" height="48" rx="4" fill="#f3ead9"/>
-        <rect x="188" y="108" width="18" height="66" rx="3" fill="#e9dcc4"/>
-        <rect x="234" y="108" width="18" height="66" rx="3" fill="#e9dcc4"/>
-        <path d="M185 110 L197 92 L209 110Z" fill="#7a6fc0"/>
-        <path d="M231 110 L243 92 L255 110Z" fill="#7a6fc0"/>
-        <path d="M197 92 v-13 l13 5 -13 5" fill="#e2604d"/>
-        <path d="M212 174 v-18 a8 8 0 0 1 16 0 v18Z" fill="#8a5a3b"/>
-        <rect x="193" y="122" width="8" height="11" rx="4" fill="#6db3d8"/>
-        <rect x="239" y="122" width="8" height="11" rx="4" fill="#6db3d8"/>
+        <rect x="186" y="128" width="42" height="44" rx="4" fill="#f3ead9"/>
+        <rect x="179" y="112" width="16" height="60" rx="3" fill="#e9dcc4"/>
+        <rect x="219" y="112" width="16" height="60" rx="3" fill="#e9dcc4"/>
+        <path d="M176 114 L187 97 L198 114Z" fill="#7a6fc0"/>
+        <path d="M216 114 L227 97 L238 114Z" fill="#7a6fc0"/>
+        <path d="M187 97 v-12 l12 5 -12 5" fill="#e2604d"/>
+        <path d="M200 172 v-16 a7 7 0 0 1 14 0 v16Z" fill="#8a5a3b"/>
+        <rect x="183" y="124" width="7" height="10" rx="3.5" fill="#6db3d8"/>
+        <rect x="224" y="124" width="7" height="10" rx="3.5" fill="#6db3d8"/>
       </g>
-
-      <!-- 風車 220 -->
+      <g class="grow" data-xp="10">
+        <rect x="122" y="178" width="5" height="20" rx="2.5" fill="#8a5a3b"/>
+        <circle cx="124" cy="166" r="17" fill="#4da96b"/>
+        <circle cx="110" cy="176" r="11" fill="#5cb87c"/><circle cx="138" cy="176" r="11" fill="#5cb87c"/>
+        <circle cx="118" cy="162" r="3" fill="#f2a65a"/><circle cx="131" cy="170" r="3" fill="#f2a65a"/>
+      </g>
+      <g class="grow" data-xp="40">
+        <rect x="196" y="166" width="42" height="34" rx="4" fill="#fff7e8"/>
+        <path d="M190 168 L217 146 L244 168Z" fill="#c96f4a"/>
+        <rect x="210" y="181" width="13" height="19" rx="3" fill="#8a5a3b"/>
+        <rect x="201" y="175" width="8" height="8" rx="2" fill="#bfe3ea"/>
+        <rect x="226" y="175" width="8" height="8" rx="2" fill="#bfe3ea"/>
+      </g>
       <g class="grow" data-xp="220">
-        <path d="M252 196 L260 146 L274 146 L282 196Z" fill="#fff7e8"/>
-        <path d="M255 148 L267 134 L279 148Z" fill="#c96f4a"/>
-        <g stroke="#8a5a3b" stroke-width="5" stroke-linecap="round">
-          <path d="M267 140 L267 112"/><path d="M267 140 L293 152"/>
-          <path d="M267 140 L267 168"/><path d="M267 140 L241 128"/>
+        <path d="M262 198 L269 154 L281 154 L288 198Z" fill="#fff7e8"/>
+        <path d="M265 156 L275 144 L285 156Z" fill="#c96f4a"/>
+        <g stroke="#8a5a3b" stroke-width="4.5" stroke-linecap="round">
+          <path d="M275 150 L275 126"/><path d="M275 150 L297 160"/>
+          <path d="M275 150 L275 174"/><path d="M275 150 L253 140"/>
         </g>
-        <circle cx="267" cy="140" r="5" fill="#8a5a3b"/>
-        <rect x="261" y="178" width="12" height="18" rx="3" fill="#8a5a3b"/>
+        <circle cx="275" cy="150" r="4.5" fill="#8a5a3b"/>
+        <rect x="269" y="183" width="11" height="15" rx="3" fill="#8a5a3b"/>
       </g>
-
-      <!-- 井戸 70 -->
       <g class="grow" data-xp="70">
-        <path d="M222 196 h34 l-4 18 h-26Z" fill="#b8c4c0"/>
-        <path d="M226 196 v-20 M252 196 v-20" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
-        <path d="M218 178 L239 164 L260 178Z" fill="#c96f4a"/>
-        <ellipse cx="239" cy="196" rx="17" ry="4" fill="#7d918a"/>
+        <path d="M246 198 h30 l-3 15 h-24Z" fill="#b8c4c0"/>
+        <path d="M250 198 v-17 M272 198 v-17" stroke="#8a5a3b" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M243 183 L261 171 L279 183Z" fill="#c96f4a"/>
+        <ellipse cx="261" cy="198" rx="15" ry="3.5" fill="#7d918a"/>
       </g>
-
-      <!-- 灯台 110 -->
       <g class="grow" data-xp="110">
-        <path d="M304 214 L311 146 L327 146 L334 214Z" fill="#ffffff"/>
-        <path d="M308 184 L330 184 L332 198 L306 198Z" fill="#e2604d"/>
-        <path d="M310 160 L328 160 L329 171 L309 171Z" fill="#e2604d"/>
-        <rect x="308" y="132" width="22" height="14" rx="2" fill="#ffd970"/>
-        <path d="M304 132 L319 119 L334 132Z" fill="#5a6b66"/>
+        <path d="M302 212 L308 156 L322 156 L328 212Z" fill="#ffffff"/>
+        <path d="M305 188 L325 188 L327 200 L303 200Z" fill="#e2604d"/>
+        <path d="M307 168 L323 168 L324 178 L306 178Z" fill="#e2604d"/>
+        <rect x="306" y="143" width="18" height="13" rx="2" fill="#ffd970"/>
+        <path d="M303 143 L315 131 L327 143Z" fill="#5a6b66"/>
       </g>
-
-      <!-- 花畑 20 -->
-      <g class="grow" data-xp="20">
-        <g stroke="#4da96b" stroke-width="2"><path d="M118 224v-8M140 230v-8M162 224v-8M238 228v-8M260 222v-8"/></g>
-        <circle cx="118" cy="213" r="6" fill="#f28bb4"/><circle cx="140" cy="219" r="6" fill="#ffd970"/>
-        <circle cx="162" cy="213" r="6" fill="#ffffff"/><circle cx="238" cy="217" r="6" fill="#f28bb4"/>
-        <circle cx="260" cy="211" r="6" fill="#ffd970"/>
-      </g>
-
-      <!-- 双葉（いつもある） -->
       <g>
-        <path d="M96 226 q0 -12 2 -18" stroke="#3d9660" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M98 209 q-13 -9 -20 -2 q7 10 20 2Z" fill="#5cb87c"/>
-        <path d="M98 209 q11 -11 20 -5 q-5 11 -20 5Z" fill="#7cc48c"/>
+        <path d="M205 196 q0 -11 2 -16" stroke="#3d9660" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M207 181 q-12 -8 -18 -2 q6 9 18 2Z" fill="#5cb87c"/>
+        <path d="M207 181 q10 -10 18 -4 q-5 10 -18 4Z" fill="#7cc48c"/>
       </g>
-
-      <!-- 港と船 300 -->
+      <g class="grow" data-xp="20">
+        <g stroke="#4da96b" stroke-width="1.8"><path d="M118 214v-6M142 219v-6M196 220v-6M232 219v-6M262 216v-6M288 213v-6"/></g>
+        <circle cx="118" cy="205" r="4" fill="#f28bb4"/><circle cx="142" cy="210" r="4" fill="#ffd970"/>
+        <circle cx="196" cy="211" r="4" fill="#ffffff"/><circle cx="232" cy="210" r="4" fill="#f28bb4"/>
+        <circle cx="262" cy="207" r="4" fill="#ffd970"/><circle cx="288" cy="204" r="4" fill="#ffffff"/>
+      </g>
       <g class="grow" data-xp="300">
-        <path d="M28 224 h58 M38 224 v14 M74 224 v14" stroke="#a9744f" stroke-width="5" stroke-linecap="round"/>
+        <path d="M22 228 h52 M32 228 v12 M64 228 v12" stroke="#a9744f" stroke-width="5" stroke-linecap="round"/>
         <g class="bob">
-          <path d="M96 232 h52 l-9 14 h-34Z" fill="#c96f4a"/>
-          <path d="M122 232 v-34" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
-          <path d="M124 200 l24 24 h-24Z" fill="#ffffff"/>
-          <path d="M120 206 l-17 18 h17Z" fill="#ffe9a8"/>
+          <path d="M84 236 h46 l-8 12 h-30Z" fill="#c96f4a"/>
+          <path d="M107 236 v-30" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M109 208 l21 21 h-21Z" fill="#ffffff"/>
+          <path d="M105 213 l-15 16 h15Z" fill="#ffe9a8"/>
         </g>
       </g>
-
-      <!-- 住人メイスター -->
+      <!-- 住人メイスター 体幅約37・高さ約41 -->
       <g class="resident">
-        <g transform="translate(176,66) scale(0.09)">
+        <g transform="translate(148,94) scale(0.059)">
           <path fill="url(#body)" stroke="url(#body)" stroke-width="16" stroke-linejoin="round"
-            d="M300 1235
-               C322 1238 335 1300 362 1368
-               C395 1385 430 1385 462 1378
-               C500 1330 528 1280 548 1262
-               C566 1262 560 1300 553 1340
-               C550 1390 552 1440 555 1480
-               C560 1510 572 1520 580 1540
-               C610 1568 650 1590 655 1600
-               C655 1612 600 1625 545 1645
-               C528 1690 520 1740 520 1790
-               C520 1840 518 1880 512 1902
-               C500 1912 470 1880 440 1850
-               C420 1820 405 1800 380 1795
-               C340 1790 290 1790 262 1792
-               C220 1800 170 1815 140 1822
-               C125 1826 128 1815 140 1790
-               C150 1750 162 1710 163 1670
-               C164 1630 164 1590 163 1568
-               C130 1560 80 1562 52 1562
-               C40 1555 48 1545 70 1535
-               C120 1510 170 1475 205 1425
-               C230 1385 255 1330 275 1275
-               C282 1250 290 1236 300 1235 Z"/>
+            d="M300 1235 C322 1238 335 1300 362 1368 C395 1385 430 1385 462 1378
+               C500 1330 528 1280 548 1262 C566 1262 560 1300 553 1340
+               C550 1390 552 1440 555 1480 C560 1510 572 1520 580 1540
+               C610 1568 650 1590 655 1600 C655 1612 600 1625 545 1645
+               C528 1690 520 1740 520 1790 C520 1840 518 1880 512 1902
+               C500 1912 470 1880 440 1850 C420 1820 405 1800 380 1795
+               C340 1790 290 1790 262 1792 C220 1800 170 1815 140 1822
+               C125 1826 128 1815 140 1790 C150 1750 162 1710 163 1670
+               C164 1630 164 1590 163 1568 C130 1560 80 1562 52 1562
+               C40 1555 48 1545 70 1535 C120 1510 170 1475 205 1425
+               C230 1385 255 1330 275 1275 C282 1250 290 1236 300 1235 Z"/>
           <g fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
-            <path d="M297 1492 L294 1520"/>
-            <path d="M437 1498 L430 1530"/>
+            <path d="M297 1492 L294 1520"/><path d="M437 1498 L430 1530"/>
             <path d="M340 1566 L340 1592 Q344 1610 376 1608"/>
           </g>
         </g>
-        <!-- サンタ帽子（12月1日〜25日だけJSで表示） -->
+        <!-- サンタ帽子 幅約15・高さ約16（体幅の約4割）12月1〜25日だけ表示 -->
         <g id="santaHat" hidden>
-          <path d="M196 190 Q202 160 228 158 Q248 158 250 174 Q252 186 240 188 Q218 178 200 196Z" fill="#d94f3d"/>
-          <path d="M228 158 Q244 146 252 156 Q256 166 246 172" fill="#d94f3d"/>
-          <circle cx="253" cy="157" r="8" fill="#ffffff"/>
-          <rect x="193" y="186" width="52" height="13" rx="6.5" fill="#ffffff" transform="rotate(-7 219 192)"/>
+          <path d="M159 168 Q160 156 168 154 Q174 153 174 160 Q174 166 170 168 Z" fill="#d94f3d"/>
+          <circle cx="174" cy="155" r="3" fill="#ffffff"/>
+          <rect x="158" y="165" width="15" height="4.5" rx="2.25" fill="#ffffff" transform="rotate(-6 165.5 167)"/>
         </g>
       </g>
     </svg>
-    <div class="island-meta">
-      <div class="level-row">
-        <span class="level" id="levelLabel">島レベル 1</span>
-        <span class="xp" id="xpLabel">合計 0 経験値</span>
-      </div>
-      <div class="bar"><div id="xpBar" style="width:0%"></div></div>
-      <div class="next-note" id="nextNote"></div>
+  </section>
+
+  <section class="card" aria-label="島レベル">
+    <div class="level-row">
+      <span class="level" id="levelLabel">島レベル 1</span>
+      <span class="xp" id="xpLabel">経験値 <b>0</b></span>
     </div>
+    <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+    <div class="next-note" id="nextNote"></div>
   </section>
 
   <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
@@ -330,12 +292,14 @@
     <button type="button" class="ghost small" id="guideClose">わかった</button>
   </section>
 
-  <section class="card" aria-label="今日のタスク">
-    <h2>今日の最小単位</h2>
-    <div id="taskList"></div>
-  </section>
+  <div class="date-head">
+    <div class="date-row"><h2 id="dateLabel"></h2><span class="today-count" id="todayCount"></span></div>
+    <p>最小単位でOK。できなかった日も、島は減らないよ。</p>
+  </div>
 
-  <section class="card" aria-label="マストドン、投稿しなかった">
+  <section class="card mastodon-card" aria-label="マストドン、投稿しなかった">
+    <div class="icon-tile" aria-hidden="true">🌬️</div>
+    <div style="flex:1;min-width:0">
     <h2>マストドン、投稿しなかった</h2>
     <p class="pause-count" id="pauseCount"></p>
     <div class="row">
@@ -343,7 +307,13 @@
       <button type="button" id="pauseUndo" class="ghost small">1回戻す</button>
     </div>
     <p class="pause-note">やりたくなったけど気づいて止まれたら、何回でも押せます。経験値は1回+2で、1日5回分まで。6回目からは回数だけ残ります。投稿しても減りません。</p>
+    </div>
   </section>
+
+  <section aria-label="今日のタスク">
+    <div id="taskList"></div>
+  </section>
+
 
   <section class="card" aria-label="タスクを追加">
     <h2>タスクを追加</h2>
@@ -546,12 +516,12 @@
     var next = MILESTONES.filter(function(m){ return xp < m.xp; })[0];
     var prevXp = unlocked > 0 ? MILESTONES[unlocked - 1].xp : 0;
     document.getElementById("levelLabel").textContent = "島レベル " + (unlocked + 1);
-    document.getElementById("xpLabel").textContent = "合計 " + xp + " 経験値";
+    document.getElementById("xpLabel").innerHTML = "経験値 <b>" + xp + "</b>";
     document.getElementById("xpBar").style.width = next
       ? Math.min(100, Math.max(0, (xp - prevXp) / (next.xp - prevXp) * 100)) + "%"
       : "100%";
     document.getElementById("nextNote").textContent = next
-      ? "あと " + (next.xp - xp) + " 経験値で、島に「" + next.label + "」ができます。"
+      ? "あと " + (next.xp - xp) + " で「" + next.label + "」ができるよ"
       : "島はすっかり育ちました。ここからは、のんびり増やしていけます。";
 
     var now = new Date();
@@ -562,6 +532,23 @@
                : "育っていく島と、住人のメイスター");
   }
 
+  function taskIcon(name){
+    var rules = [[/モルフォ|手|描|イラスト|絵/,"🎨"],[/勉強|問題|資格|試験/,"📚"],
+      [/パズル|市区町村|地図/,"🗾"],[/歩|ダイエット|運動|走/,"🚶"],
+      [/小説|エッセイ|書|文章|日記/,"✍️"],[/スマホ|夜|寝/,"📱"],
+      [/読書|本/,"📖"],[/掃除|片付け/,"🧹"],[/料理|ごはん/,"🍳"]];
+    for(var i=0;i<rules.length;i++) if(rules[i][0].test(name)) return rules[i][1];
+    return "⭐";
+  }
+  function renderDate(){
+    var now = new Date();
+    var days = ["日","月","火","水","木","金","土"];
+    document.getElementById("dateLabel").textContent =
+      (now.getMonth()+1) + "月" + now.getDate() + "日（" + days[now.getDay()] + "）";
+    var t = todayStr();
+    var n = state.completions.filter(function(c){ return c.date === t; }).length;
+    document.getElementById("todayCount").textContent = "今日は" + n + "こできた";
+  }
   function renderTasks(){
     var list = document.getElementById("taskList");
     list.innerHTML = "";
@@ -572,6 +559,10 @@
     state.tasks.forEach(function(task){
       var row = document.createElement("div");
       row.className = "task";
+      var tile = document.createElement("div");
+      tile.className = "icon-tile"; tile.setAttribute("aria-hidden","true");
+      tile.textContent = taskIcon(task.name);
+      row.appendChild(tile);
       var main = document.createElement("div");
       main.className = "task-main";
       var name = document.createElement("div");
@@ -614,7 +605,7 @@
       }
 
       var del = document.createElement("button");
-      del.type = "button"; del.className = "danger small"; del.textContent = "削除";
+      del.type = "button"; del.className = "delete-btn"; del.textContent = "削除";
       del.setAttribute("aria-label", task.name + "を削除");
       del.addEventListener("click", function(){
         if(!confirm("「" + task.name + "」をタスクから外しますか？過去の記録と経験値は残ります。")) return;
@@ -675,6 +666,7 @@
 
   function render(){
     renderIsland(totalXp());
+    renderDate();
     renderGuide();
     renderTasks();
     renderPause();
