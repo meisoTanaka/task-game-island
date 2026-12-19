@@ -4,78 +4,109 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>タスクゲーム — 島が育つ最小単位</title>
-<meta name="description" content="最小単位のタスクをやると経験値が入り、島や街が少しずつ育つタスクゲーム。記録はブラウザの中だけに残ります。">
+<meta name="description" content="最小単位のタスクをやると経験値が入り、島が少しずつ育つタスクゲーム。記録はブラウザの中だけに残ります。">
 <style>
   :root{
-    --bg:#eef6f3; --card:#ffffff; --ink:#243b36; --muted:#6b837c;
-    --accent:#2e8b6e; --accent-soft:#dff2e9; --sand:#f6e3b4; --sea:#bfe3ea;
-    --line:#dce9e3; --warn:#b4552d;
+    --bg:#e8f4f1; --card:#fffdf8; --ink:#27423c; --muted:#718a83;
+    --accent:#2e9e77; --accent-dark:#227a5c; --accent-soft:#dcf2e7;
+    --sand:#f6e3b4; --line:#dcebe2; --warn:#b4552d;
+    --shadow:0 6px 24px rgba(39,90,76,.10);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-    background:var(--bg); color:var(--ink); line-height:1.6;
-    overflow-x:hidden;
+    background:linear-gradient(180deg,#dff2f2 0,#eef7ef 260px,var(--bg) 520px);
+    color:var(--ink); line-height:1.6; overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
   }
-  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
-  header h1{font-size:1.5rem;margin:8px 0 2px}
-  header p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-  .island-card{padding:0;overflow:hidden}
+  .wrap{max-width:620px;margin:0 auto;padding:14px 14px 48px}
+  header{padding:4px 4px 12px}
+  header h1{font-size:1.45rem;margin:4px 0 2px;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .island-card{padding:0;overflow:hidden;border:none}
   .island-scene{display:block;width:100%;height:auto}
-  .island-meta{padding:12px 16px 16px}
+  .island-meta{padding:14px 18px 18px;background:var(--card)}
   .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .level{font-weight:700;font-size:1.05rem}
-  .xp{color:var(--muted);font-size:.9rem}
-  .bar{height:10px;background:var(--accent-soft);border-radius:999px;margin-top:8px;overflow:hidden}
-  .bar > div{height:100%;background:var(--accent);border-radius:999px;transition:width .5s ease}
-  .next-note{font-size:.85rem;color:var(--muted);margin-top:6px}
-  h2{font-size:1.05rem;margin:0 0 10px}
-  .task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .task:last-child{border-bottom:none}
+  .level{font-weight:800;font-size:1.12rem}
+  .xp{color:var(--muted);font-size:.92rem;font-weight:700}
+  .bar{height:12px;background:var(--accent-soft);border-radius:999px;margin-top:9px;overflow:hidden}
+  .bar > div{height:100%;background:linear-gradient(90deg,#57bd8f,var(--accent));
+    border-radius:999px;transition:width .5s ease}
+  .next-note{font-size:.88rem;color:var(--muted);margin-top:7px}
+  h2{font-size:1.08rem;margin:0 0 12px}
+  h3{font-size:.98rem;margin:18px 0 4px}
+  .task{display:flex;align-items:center;gap:10px;padding:12px;
+    background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:9px}
+  .task:last-child{margin-bottom:0}
   .task-main{flex:1;min-width:0}
-  .task-name{font-weight:700;word-break:break-word}
+  .task-name{font-weight:800;word-break:break-word}
   .task-min{color:var(--muted);font-size:.88rem;word-break:break-word}
   button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--accent);
-    background:var(--accent);color:#fff;padding:8px 16px;font-weight:700;white-space:nowrap}
-  button:disabled{opacity:.55;cursor:default}
-  button.ghost{background:#fff;color:var(--accent)}
-  button.small{padding:5px 12px;font-size:.85rem}
-  button.danger{background:#fff;color:var(--warn);border-color:#e5c4b5;font-weight:400}
-  .done-label{color:var(--accent);font-weight:700;white-space:nowrap}
-  .pause-count{font-size:.95rem;margin:6px 0 10px}
-  .pause-note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+    background:var(--accent);color:#fff;padding:10px 18px;font-weight:800;white-space:nowrap;
+    min-height:46px;box-shadow:0 3px 10px rgba(46,158,119,.22)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:default;box-shadow:none}
+  button.ghost{background:#fff;color:var(--accent-dark);box-shadow:none}
+  button.small{padding:6px 13px;font-size:.85rem;min-height:38px}
+  button.danger{background:#fff;color:var(--warn);border-color:#e8c9ba;font-weight:400;box-shadow:none}
+  .done-label{color:var(--accent-dark);background:var(--accent-soft);font-weight:800;
+    white-space:nowrap;border-radius:999px;padding:7px 12px}
+  .pause-count{font-size:.98rem;margin:4px 0 12px;font-weight:700}
+  .pause-note{color:var(--muted);font-size:.88rem;margin:10px 0 0}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  form.add{display:grid;gap:8px}
-  form.add input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+  form.add{display:grid;gap:9px}
+  form.add input{font:inherit;padding:12px 14px;border:1px solid var(--line);
+    border-radius:14px;width:100%;background:#fff;color:var(--ink)}
   .guide p{margin:0 0 10px;font-size:.94rem}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:var(--accent-soft);color:var(--accent);border-color:transparent;
-    padding:5px 12px;font-size:.85rem;font-weight:400}
+  .chip{background:var(--accent-soft);color:var(--accent-dark);border-color:transparent;
+    padding:7px 13px;font-size:.86rem;font-weight:700;min-height:38px;box-shadow:none}
   .subnote{color:var(--muted);font-size:.88rem;margin:8px 0}
-  .bulk{display:grid;gap:8px;margin-top:14px}
-  .bulk textarea,details textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);
-    border-radius:10px;width:100%;min-height:96px;resize:vertical}
-  details{margin-top:8px}
-  details summary{cursor:pointer;color:var(--accent);font-size:.9rem}
-  details textarea{margin-top:8px;min-height:150px;font-size:.88rem}
-  h3{font-size:.98rem;margin:16px 0 4px}
-  .history{display:grid;gap:4px}
-  .hist-row{display:grid;grid-template-columns:5.2em 1fr auto;gap:8px;align-items:center;font-size:.88rem}
-  .hist-bar{height:8px;background:var(--accent-soft);border-radius:999px;overflow:hidden}
-  .hist-bar > div{height:100%;background:var(--accent)}
-  .hist-row.today .hist-date{font-weight:700}
-  .toast{
-    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
-    background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;
-    opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
-    max-width:92vw;text-align:center;font-size:.92rem;z-index:10;
-  }
+  .bulk{display:grid;gap:9px;margin-top:6px}
+  textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:14px;
+    width:100%;min-height:96px;resize:vertical;background:#fff;color:var(--ink)}
+  details{margin-top:10px}
+  details summary{cursor:pointer;color:var(--accent-dark);font-size:.92rem;font-weight:700}
+  details textarea{margin-top:9px;min-height:150px;font-size:.88rem}
+  .history{display:grid;gap:5px}
+  .hist-row{display:grid;grid-template-columns:3.4em 1fr auto;gap:9px;align-items:center;font-size:.88rem}
+  .hist-bar{height:9px;background:var(--accent-soft);border-radius:999px;overflow:hidden}
+  .hist-bar > div{height:100%;background:var(--accent);border-radius:999px}
+  .hist-row.today .hist-date{font-weight:800}
+  .backup{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:11px 19px;border-radius:999px;opacity:0;
+    pointer-events:none;transition:opacity .3s ease,transform .3s ease;max-width:92vw;
+    text-align:center;font-size:.93rem;z-index:10;box-shadow:var(--shadow)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:8px}
-  .grow{opacity:0;transform:scale(.6);transform-origin:center;transform-box:fill-box;transition:opacity .6s ease,transform .6s ease}
-  .grow.on{opacity:1;transform:scale(1)}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px;padding:0 8px}
+
+  /* 島のアニメーション */
+  .grow{opacity:0;transform:scale(.55);transform-origin:center;transform-box:fill-box;
+    transition:opacity .55s ease,transform .55s ease;pointer-events:none}
+  .grow.on{opacity:1;transform:scale(1);animation:island-pop .6s ease}
+  @keyframes island-pop{0%{transform:scale(.55)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .bob{animation:island-bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes island-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .resident{animation:resident-sway 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes resident-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .wave{animation:wave-drift 5s ease-in-out infinite}
+  @keyframes wave-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+  @media (prefers-reduced-motion: reduce){
+    .grow,.bob,.resident,.wave{animation:none !important;transition:none !important}
+    .bar > div,.toast{transition:none !important}
+  }
+  @media (max-width:420px){
+    .wrap{padding:10px 10px 42px}
+    .card{border-radius:20px;padding:15px}
+    .island-meta{padding:13px 15px 16px}
+    .task{gap:8px;padding:11px}
+    button{padding:10px 15px}
+    .hist-row{grid-template-columns:3.1em 1fr auto;gap:7px}
+  }
 </style>
 </head>
 <body>
@@ -85,68 +116,201 @@
     <p>最小単位をひとつやったら「できた」。経験値が入って、島が少しずつ育ちます。できなかった日も減りません。</p>
   </header>
 
-  <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
-    <h2>はじめに</h2>
-    <p>下の初期タスクは例です。自分の生活に合わないものは削除して、「タスクを追加」から自分のタスクに置き換えてください。最小単位は、やる気がない日でもできるくらい小さいのがコツです。</p>
-    <p>考えるのが面倒なときは、下の方にある「AIに考えてもらう文をコピー」で、自分のAIに最小単位を考えてもらえます。</p>
-    <button type="button" class="ghost small" id="guideClose">わかった</button>
-  </section>
-
   <section class="card island-card" aria-label="島">
-    <svg class="island-scene" viewBox="0 0 640 300" role="img" aria-label="育っていく島">
-      <rect x="0" y="0" width="640" height="300" fill="#dff1f5"/>
-      <circle cx="556" cy="52" r="26" fill="#ffd970"/>
-      <ellipse cx="110" cy="56" rx="46" ry="16" fill="#ffffff" opacity=".85"/>
-      <ellipse cx="430" cy="40" rx="38" ry="13" fill="#ffffff" opacity=".7"/>
-      <rect x="0" y="212" width="640" height="88" fill="#bfe3ea"/>
-      <path d="M70 236 Q320 150 570 236 Q560 268 320 272 Q80 268 70 236 Z" fill="#f6e3b4"/>
-      <path d="M120 232 Q320 168 520 232 Q500 254 320 256 Q140 254 120 232 Z" fill="#a8d8a8"/>
-      <!-- 若木 -->
-      <g class="grow" data-xp="10">
-        <rect x="196" y="196" width="7" height="26" fill="#8a5a3b"/>
-        <circle cx="200" cy="182" r="24" fill="#4da96b"/>
-        <circle cx="182" cy="194" r="16" fill="#5cb87c"/>
-        <circle cx="218" cy="194" r="16" fill="#5cb87c"/>
+    <svg class="island-scene" id="islandScene" viewBox="0 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#bfe8f2"/><stop offset="1" stop-color="#e6f6ef"/>
+        </linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3aa6bd"/><stop offset="1" stop-color="#1d7a8c"/>
+        </linearGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8fd09b"/><stop offset="1" stop-color="#7cc48c"/>
+        </linearGradient>
+        <linearGradient id="body" x1="0.2" y1="1" x2="0.85" y2="0">
+          <stop offset="0" stop-color="#FFE6CC"/>
+          <stop offset="0.6" stop-color="#FFE0C6"/>
+          <stop offset="1" stop-color="#FFD0B4"/>
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="400" height="260" fill="url(#sky)"/>
+
+      <!-- 虹 750 -->
+      <g class="grow" data-xp="750" fill="none" stroke-linecap="round">
+        <path d="M55 165 A150 150 0 0 1 355 165" stroke="#f28b82" stroke-width="9" opacity=".75"/>
+        <path d="M68 165 A137 137 0 0 1 342 165" stroke="#ffd970" stroke-width="9" opacity=".75"/>
+        <path d="M81 165 A124 124 0 0 1 329 165" stroke="#7cc48c" stroke-width="9" opacity=".75"/>
+        <path d="M94 165 A111 111 0 0 1 316 165" stroke="#6db3d8" stroke-width="9" opacity=".75"/>
       </g>
-      <!-- 花畑 -->
-      <g class="grow" data-xp="20">
-        <circle cx="262" cy="238" r="6" fill="#f28bb4"/><circle cx="284" cy="246" r="6" fill="#ffd970"/>
-        <circle cx="306" cy="238" r="6" fill="#f28bb4"/><circle cx="328" cy="246" r="6" fill="#ffffff"/>
-        <circle cx="350" cy="238" r="6" fill="#ffd970"/><circle cx="372" cy="246" r="6" fill="#f28bb4"/>
+
+      <circle cx="338" cy="42" r="34" fill="#ffd970" opacity=".28"/>
+      <circle cx="338" cy="42" r="21" fill="#ffd970"/>
+      <g fill="#ffffff" opacity=".92">
+        <ellipse cx="72" cy="44" rx="34" ry="13"/><ellipse cx="96" cy="38" rx="24" ry="11"/>
+        <ellipse cx="248" cy="30" rx="28" ry="10" opacity=".75"/>
       </g>
-      <!-- 家 -->
-      <g class="grow" data-xp="40">
-        <rect x="398" y="196" width="52" height="40" fill="#fff7e8"/>
-        <path d="M392 198 L424 172 L456 198 Z" fill="#c96f4a"/>
-        <rect x="416" y="212" width="16" height="24" fill="#8a5a3b"/>
-        <rect x="404" y="206" width="10" height="10" fill="#bfe3ea"/>
+
+      <!-- 気球 550 -->
+      <g class="grow" data-xp="550"><g class="bob">
+        <path d="M118 22 q22 -14 34 4 q10 16 -6 30 l-22 0 q-16 -16 -6 -34Z" fill="#f28bb4"/>
+        <path d="M130 14 q8 18 4 42 M146 16 q-4 18 -8 40" stroke="#ffffff" stroke-width="5" fill="none" opacity=".65"/>
+        <path d="M128 58 L134 70 M148 58 L142 70" stroke="#8a5a3b" stroke-width="2"/>
+        <rect x="131" y="70" width="14" height="10" rx="2" fill="#a9744f"/>
+      </g></g>
+
+      <rect x="0" y="158" width="400" height="102" fill="url(#sea)"/>
+      <g class="wave" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
+        <path d="M18 190 q10 -7 20 0 q10 7 20 0"/>
+        <path d="M318 222 q10 -7 20 0 q10 7 20 0"/>
+        <path d="M42 238 q10 -7 20 0 q10 7 20 0"/>
       </g>
-      <!-- 大きな木 -->
-      <g class="grow" data-xp="60">
-        <rect x="140" y="176" width="10" height="48" fill="#7a4e30"/>
-        <circle cx="145" cy="150" r="36" fill="#3d9660"/>
-        <circle cx="116" cy="168" r="24" fill="#4da96b"/>
-        <circle cx="174" cy="168" r="24" fill="#4da96b"/>
-      </g>
-      <!-- 灯台 -->
-      <g class="grow" data-xp="90">
-        <path d="M492 238 L500 158 L522 158 L530 238 Z" fill="#ffffff"/>
-        <path d="M496 206 L526 206 L528 224 L494 224 Z" fill="#e2604d"/>
-        <path d="M499 176 L523 176 L524 190 L498 190 Z" fill="#e2604d"/>
-        <rect x="498" y="142" width="26" height="16" fill="#ffd970"/>
-        <path d="M494 142 L511 128 L528 142 Z" fill="#5a6b66"/>
-      </g>
-      <!-- 2軒目の家 -->
-      <g class="grow" data-xp="120">
-        <rect x="300" y="188" width="44" height="34" fill="#eaf3ff"/>
-        <path d="M295 190 L322 168 L349 190 Z" fill="#5a7fa6"/>
-        <rect x="315" y="202" width="14" height="20" fill="#8a5a3b"/>
-      </g>
-      <!-- 橋と星 -->
+
+      <!-- 橋と小さな島 160 -->
       <g class="grow" data-xp="160">
-        <path d="M60 262 Q110 238 160 262" stroke="#c96f4a" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M250 60 l4 10 10 1 -8 7 2 10 -8 -6 -8 6 2 -10 -8 -7 10 -1 Z" fill="#ffd970"/>
-        <path d="M330 36 l3 8 8 1 -6 5 2 8 -7 -4 -6 4 2 -8 -6 -5 8 -1 Z" fill="#ffd970"/>
+        <ellipse cx="362" cy="205" rx="34" ry="12" fill="#f6e3b4"/>
+        <path d="M334 203 Q362 178 390 203 Q362 214 334 203Z" fill="#8fd09b"/>
+        <path d="M292 207 Q322 188 350 202" stroke="#c96f4a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M304 200 v9 M322 195 v10 M338 198 v9" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <ellipse cx="198" cy="210" rx="158" ry="39" fill="#f6e3b4"/>
+      <path d="M62 212 Q198 104 334 212 Q322 238 198 240 Q74 238 62 212Z" fill="url(#hill)"/>
+      <ellipse cx="150" cy="176" rx="58" ry="17" fill="#a5dcb0" opacity=".55"/>
+
+      <!-- 桜の大木 400 -->
+      <g class="grow" data-xp="400">
+        <path d="M82 204 q3 -34 -4 -52 M80 176 q-14 -10 -24 -12 M81 168 q12 -14 24 -18" stroke="#7a4e30" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="78" cy="132" r="30" fill="#f6b8cf"/>
+        <circle cx="52" cy="148" r="20" fill="#f9c9da"/><circle cx="105" cy="148" r="20" fill="#f9c9da"/>
+        <circle cx="66" cy="124" r="5" fill="#fff"/><circle cx="92" cy="140" r="5" fill="#fff"/>
+      </g>
+
+      <!-- 若木 10 -->
+      <g class="grow" data-xp="10">
+        <rect x="112" y="176" width="6" height="24" rx="3" fill="#8a5a3b"/>
+        <circle cx="115" cy="162" r="20" fill="#4da96b"/>
+        <circle cx="99" cy="173" r="13" fill="#5cb87c"/><circle cx="131" cy="173" r="13" fill="#5cb87c"/>
+      </g>
+
+      <!-- 小さな家 40 -->
+      <g class="grow" data-xp="40">
+        <rect x="142" y="168" width="46" height="36" rx="4" fill="#fff7e8"/>
+        <path d="M136 170 L165 146 L194 170Z" fill="#c96f4a"/>
+        <rect x="158" y="184" width="14" height="20" rx="3" fill="#8a5a3b"/>
+        <rect x="147" y="177" width="9" height="9" rx="2" fill="#bfe3ea"/>
+        <rect x="176" y="177" width="9" height="9" rx="2" fill="#bfe3ea"/>
+      </g>
+
+      <!-- お城 1000 -->
+      <g class="grow" data-xp="1000">
+        <rect x="196" y="126" width="48" height="48" rx="4" fill="#f3ead9"/>
+        <rect x="188" y="108" width="18" height="66" rx="3" fill="#e9dcc4"/>
+        <rect x="234" y="108" width="18" height="66" rx="3" fill="#e9dcc4"/>
+        <path d="M185 110 L197 92 L209 110Z" fill="#7a6fc0"/>
+        <path d="M231 110 L243 92 L255 110Z" fill="#7a6fc0"/>
+        <path d="M197 92 v-13 l13 5 -13 5" fill="#e2604d"/>
+        <path d="M212 174 v-18 a8 8 0 0 1 16 0 v18Z" fill="#8a5a3b"/>
+        <rect x="193" y="122" width="8" height="11" rx="4" fill="#6db3d8"/>
+        <rect x="239" y="122" width="8" height="11" rx="4" fill="#6db3d8"/>
+      </g>
+
+      <!-- 風車 220 -->
+      <g class="grow" data-xp="220">
+        <path d="M252 196 L260 146 L274 146 L282 196Z" fill="#fff7e8"/>
+        <path d="M255 148 L267 134 L279 148Z" fill="#c96f4a"/>
+        <g stroke="#8a5a3b" stroke-width="5" stroke-linecap="round">
+          <path d="M267 140 L267 112"/><path d="M267 140 L293 152"/>
+          <path d="M267 140 L267 168"/><path d="M267 140 L241 128"/>
+        </g>
+        <circle cx="267" cy="140" r="5" fill="#8a5a3b"/>
+        <rect x="261" y="178" width="12" height="18" rx="3" fill="#8a5a3b"/>
+      </g>
+
+      <!-- 井戸 70 -->
+      <g class="grow" data-xp="70">
+        <path d="M222 196 h34 l-4 18 h-26Z" fill="#b8c4c0"/>
+        <path d="M226 196 v-20 M252 196 v-20" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M218 178 L239 164 L260 178Z" fill="#c96f4a"/>
+        <ellipse cx="239" cy="196" rx="17" ry="4" fill="#7d918a"/>
+      </g>
+
+      <!-- 灯台 110 -->
+      <g class="grow" data-xp="110">
+        <path d="M304 214 L311 146 L327 146 L334 214Z" fill="#ffffff"/>
+        <path d="M308 184 L330 184 L332 198 L306 198Z" fill="#e2604d"/>
+        <path d="M310 160 L328 160 L329 171 L309 171Z" fill="#e2604d"/>
+        <rect x="308" y="132" width="22" height="14" rx="2" fill="#ffd970"/>
+        <path d="M304 132 L319 119 L334 132Z" fill="#5a6b66"/>
+      </g>
+
+      <!-- 花畑 20 -->
+      <g class="grow" data-xp="20">
+        <g stroke="#4da96b" stroke-width="2"><path d="M118 224v-8M140 230v-8M162 224v-8M238 228v-8M260 222v-8"/></g>
+        <circle cx="118" cy="213" r="6" fill="#f28bb4"/><circle cx="140" cy="219" r="6" fill="#ffd970"/>
+        <circle cx="162" cy="213" r="6" fill="#ffffff"/><circle cx="238" cy="217" r="6" fill="#f28bb4"/>
+        <circle cx="260" cy="211" r="6" fill="#ffd970"/>
+      </g>
+
+      <!-- 双葉（いつもある） -->
+      <g>
+        <path d="M96 226 q0 -12 2 -18" stroke="#3d9660" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M98 209 q-13 -9 -20 -2 q7 10 20 2Z" fill="#5cb87c"/>
+        <path d="M98 209 q11 -11 20 -5 q-5 11 -20 5Z" fill="#7cc48c"/>
+      </g>
+
+      <!-- 港と船 300 -->
+      <g class="grow" data-xp="300">
+        <path d="M28 224 h58 M38 224 v14 M74 224 v14" stroke="#a9744f" stroke-width="5" stroke-linecap="round"/>
+        <g class="bob">
+          <path d="M96 232 h52 l-9 14 h-34Z" fill="#c96f4a"/>
+          <path d="M122 232 v-34" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M124 200 l24 24 h-24Z" fill="#ffffff"/>
+          <path d="M120 206 l-17 18 h17Z" fill="#ffe9a8"/>
+        </g>
+      </g>
+
+      <!-- 住人メイスター -->
+      <g class="resident">
+        <g transform="translate(176,66) scale(0.09)">
+          <path fill="url(#body)" stroke="url(#body)" stroke-width="16" stroke-linejoin="round"
+            d="M300 1235
+               C322 1238 335 1300 362 1368
+               C395 1385 430 1385 462 1378
+               C500 1330 528 1280 548 1262
+               C566 1262 560 1300 553 1340
+               C550 1390 552 1440 555 1480
+               C560 1510 572 1520 580 1540
+               C610 1568 650 1590 655 1600
+               C655 1612 600 1625 545 1645
+               C528 1690 520 1740 520 1790
+               C520 1840 518 1880 512 1902
+               C500 1912 470 1880 440 1850
+               C420 1820 405 1800 380 1795
+               C340 1790 290 1790 262 1792
+               C220 1800 170 1815 140 1822
+               C125 1826 128 1815 140 1790
+               C150 1750 162 1710 163 1670
+               C164 1630 164 1590 163 1568
+               C130 1560 80 1562 52 1562
+               C40 1555 48 1545 70 1535
+               C120 1510 170 1475 205 1425
+               C230 1385 255 1330 275 1275
+               C282 1250 290 1236 300 1235 Z"/>
+          <g fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
+            <path d="M297 1492 L294 1520"/>
+            <path d="M437 1498 L430 1530"/>
+            <path d="M340 1566 L340 1592 Q344 1610 376 1608"/>
+          </g>
+        </g>
+        <!-- サンタ帽子（12月1日〜25日だけJSで表示） -->
+        <g id="santaHat" hidden>
+          <path d="M196 190 Q202 160 228 158 Q248 158 250 174 Q252 186 240 188 Q218 178 200 196Z" fill="#d94f3d"/>
+          <path d="M228 158 Q244 146 252 156 Q256 166 246 172" fill="#d94f3d"/>
+          <circle cx="253" cy="157" r="8" fill="#ffffff"/>
+          <rect x="193" y="186" width="52" height="13" rx="6.5" fill="#ffffff" transform="rotate(-7 219 192)"/>
+        </g>
       </g>
     </svg>
     <div class="island-meta">
@@ -157,6 +321,13 @@
       <div class="bar"><div id="xpBar" style="width:0%"></div></div>
       <div class="next-note" id="nextNote"></div>
     </div>
+  </section>
+
+  <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
+    <h2>はじめに</h2>
+    <p>下の初期タスクは例です。自分の生活に合わないものは削除して、「タスクを追加」から自分のタスクに置き換えてください。最小単位は、やる気がない日でもできるくらい小さいのがコツです。</p>
+    <p>考えるのが面倒なときは、下の方にある「AIに考えてもらう文をコピー」で、自分のAIに最小単位を考えてもらえます。</p>
+    <button type="button" class="ghost small" id="guideClose">わかった</button>
   </section>
 
   <section class="card" aria-label="今日のタスク">
@@ -204,6 +375,16 @@
   <section class="card" aria-label="直近14日の記録">
     <h2>直近14日の記録</h2>
     <div class="history" id="history"></div>
+
+    <div class="backup">
+      <h3 style="margin-top:0">記録の持ち運び</h3>
+      <p class="subnote">バージョンアップしても、同じURL・同じブラウザなら記録はそのまま残ります。URLやブラウザが変わるときは、書き出した文をコピーして、移った先で読み込んでください。</p>
+      <textarea id="backupText" placeholder="書き出した記録がここに出ます。読み込むときは、書き出した文をここに貼ってください。" aria-label="記録の書き出しと読み込み"></textarea>
+      <div class="row">
+        <button type="button" id="exportBtn" class="ghost">記録を書き出す</button>
+        <button type="button" id="importBtn" class="ghost">貼った記録を読み込む</button>
+      </div>
+    </div>
   </section>
 
   <footer>記録はこのブラウザの中だけに保存されます。サーバーには送られません。</footer>
@@ -226,9 +407,10 @@
     {name:"夜のスマホ", minimum:"充電場所に置く"}
   ];
   var MILESTONES = [
-    {xp:10, label:"若木"}, {xp:20, label:"花畑"}, {xp:40, label:"家"},
-    {xp:60, label:"大きな木"}, {xp:90, label:"灯台"}, {xp:120, label:"2軒目の家"},
-    {xp:160, label:"橋と星"}
+    {xp:10, label:"若木"}, {xp:20, label:"花畑"}, {xp:40, label:"小さな家"},
+    {xp:70, label:"井戸"}, {xp:110, label:"灯台"}, {xp:160, label:"橋と小さな島"},
+    {xp:220, label:"風車"}, {xp:300, label:"港と船"}, {xp:400, label:"桜の大木"},
+    {xp:550, label:"気球"}, {xp:750, label:"虹"}, {xp:1000, label:"お城"}
   ];
   var MINIMUM_CHIPS = ["開くだけ", "1問だけ", "1行だけ", "5分だけ",
                        "紙を出すだけ", "置くだけ", "1ページだけ", "少しだけ"];
@@ -250,7 +432,6 @@
     "運動 | 5分歩く"
   ].join("\n");
 
-  // 「タスク名 | 最小単位」形式の行だけを拾う。区切りは | ： : に対応。
   function parseBulkLines(text){
     var out = [];
     String(text || "").split(/\r?\n/).forEach(function(line){
@@ -276,25 +457,59 @@
     return d.getFullYear() + "-" + m + "-" + day;
   }
   function uid(){ return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function isPlainObject(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+
+  // 旧版のデータも、項目が一部欠けたデータも、ある分だけ活かして読み込む。
+  // 全体を初期状態に戻すのは、保存がまったくない／読めないときだけ。
+  function normalizeState(s, existed){
+    var out = {
+      tasks: DEFAULT_TASKS.map(function(t){ return {id:uid(), name:t.name, minimum:t.minimum}; }),
+      completions: [],
+      pauses: {},
+      guideDismissed: !!existed
+    };
+    if(!isPlainObject(s)) return out;
+    if(Array.isArray(s.tasks)){
+      out.tasks = s.tasks.filter(function(t){
+        return isPlainObject(t) && typeof t.name === "string" && t.name.trim() &&
+               typeof t.minimum === "string" && t.minimum.trim();
+      }).map(function(t){
+        return {
+          id: (typeof t.id === "string" && t.id) ? t.id : uid(),
+          name: t.name.slice(0, 30),
+          minimum: t.minimum.slice(0, 60)
+        };
+      });
+    }
+    if(Array.isArray(s.completions)){
+      out.completions = s.completions.filter(function(c){
+        return isPlainObject(c) && typeof c.date === "string" && c.date &&
+               typeof c.taskId === "string" && c.taskId;
+      }).map(function(c){
+        return {
+          date: c.date,
+          taskId: c.taskId,
+          taskName: typeof c.taskName === "string" ? c.taskName : "",
+          xp: (typeof c.xp === "number" && isFinite(c.xp)) ? c.xp : TASK_XP
+        };
+      });
+    }
+    if(isPlainObject(s.pauses)){
+      Object.keys(s.pauses).forEach(function(d){
+        var n = Math.floor(Number(s.pauses[d]));
+        if(isFinite(n) && n > 0) out.pauses[d] = n;
+      });
+    }
+    if(typeof s.guideDismissed === "boolean") out.guideDismissed = s.guideDismissed;
+    return out;
+  }
 
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
-      if(raw){
-        var s = JSON.parse(raw);
-        if(s && Array.isArray(s.tasks) && Array.isArray(s.completions) && s.pauses){
-          // 既存の利用者には、はじめの案内を出し直さない
-          if(typeof s.guideDismissed !== "boolean") s.guideDismissed = true;
-          return s;
-        }
-      }
+      if(raw) return normalizeState(JSON.parse(raw), true);
     }catch(e){}
-    return {
-      tasks: DEFAULT_TASKS.map(function(t){ return {id:uid(), name:t.name, minimum:t.minimum}; }),
-      completions: [],   // {date, taskId, taskName, xp}
-      pauses: {},        // {"YYYY-MM-DD": count}
-      guideDismissed: false
-    };
+    return normalizeState(null, false);
   }
   var state = load();
   function save(){
@@ -320,22 +535,31 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2800);
   }
 
   function renderIsland(xp){
     document.querySelectorAll(".grow").forEach(function(g){
       g.classList.toggle("on", xp >= Number(g.getAttribute("data-xp")));
     });
-    var level = Math.floor(xp / 50) + 1;
-    var inLevel = xp % 50;
-    document.getElementById("levelLabel").textContent = "島レベル " + level;
-    document.getElementById("xpLabel").textContent = "合計 " + xp + " 経験値";
-    document.getElementById("xpBar").style.width = (inLevel / 50 * 100) + "%";
+    var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
     var next = MILESTONES.filter(function(m){ return xp < m.xp; })[0];
+    var prevXp = unlocked > 0 ? MILESTONES[unlocked - 1].xp : 0;
+    document.getElementById("levelLabel").textContent = "島レベル " + (unlocked + 1);
+    document.getElementById("xpLabel").textContent = "合計 " + xp + " 経験値";
+    document.getElementById("xpBar").style.width = next
+      ? Math.min(100, Math.max(0, (xp - prevXp) / (next.xp - prevXp) * 100)) + "%"
+      : "100%";
     document.getElementById("nextNote").textContent = next
       ? "あと " + (next.xp - xp) + " 経験値で、島に「" + next.label + "」ができます。"
       : "島はすっかり育ちました。ここからは、のんびり増やしていけます。";
+
+    var now = new Date();
+    var wearsHat = now.getMonth() === 11 && now.getDate() <= 25;
+    document.getElementById("santaHat").hidden = !wearsHat;
+    document.getElementById("islandScene").setAttribute("aria-label",
+      wearsHat ? "育っていく島と、サンタ帽子をかぶった住人のメイスター"
+               : "育っていく島と、住人のメイスター");
   }
 
   function renderTasks(){
@@ -348,7 +572,6 @@
     state.tasks.forEach(function(task){
       var row = document.createElement("div");
       row.className = "task";
-
       var main = document.createElement("div");
       main.className = "task-main";
       var name = document.createElement("div");
@@ -446,8 +669,13 @@
     });
   }
 
+  function renderGuide(){
+    document.getElementById("guideCard").hidden = !!state.guideDismissed;
+  }
+
   function render(){
     renderIsland(totalXp());
+    renderGuide();
     renderTasks();
     renderPause();
     renderHistory();
@@ -480,16 +708,11 @@
     toast("「" + name + "」を追加しました。");
   });
 
-  // はじめの案内（初めての人だけ。閉じたら再表示しない）
-  var guideCard = document.getElementById("guideCard");
-  if(!state.guideDismissed) guideCard.hidden = false;
   document.getElementById("guideClose").addEventListener("click", function(){
     state.guideDismissed = true;
-    save();
-    guideCard.hidden = true;
+    save(); renderGuide();
   });
 
-  // 最小単位の型チップ
   var chipsWrap = document.getElementById("minChips");
   MINIMUM_CHIPS.forEach(function(text){
     var chip = document.createElement("button");
@@ -504,29 +727,27 @@
     chipsWrap.appendChild(chip);
   });
 
-  // AIへの依頼文コピー（サーバーもトークンも使わない）
-  var promptText = document.getElementById("aiPromptText");
-  promptText.value = AI_PROMPT;
-  document.getElementById("copyPromptBtn").addEventListener("click", function(){
+  function copyText(text, okMsg, fallbackEl){
     function fallback(){
-      document.getElementById("promptDetails").open = true;
-      promptText.focus();
-      promptText.select();
+      if(fallbackEl){ fallbackEl.focus(); fallbackEl.select(); }
       var copied = false;
       try{ copied = document.execCommand("copy"); }catch(e){}
-      toast(copied ? "依頼文をコピーしました。"
-                   : "コピーできませんでした。下の文を選択してコピーしてください。");
+      toast(copied ? okMsg : "コピーできませんでした。文を選択してコピーしてください。");
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(AI_PROMPT).then(function(){
-        toast("依頼文をコピーしました。自分のAIに貼ってください。");
-      }, fallback);
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
     }else{
       fallback();
     }
+  }
+
+  var promptText = document.getElementById("aiPromptText");
+  promptText.value = AI_PROMPT;
+  document.getElementById("copyPromptBtn").addEventListener("click", function(){
+    document.getElementById("promptDetails").open = true;
+    copyText(AI_PROMPT, "依頼文をコピーしました。自分のAIに貼ってください。", promptText);
   });
 
-  // AIの答えの一括登録
   document.getElementById("bulkBtn").addEventListener("click", function(){
     var area = document.getElementById("bulkText");
     var parsed = parseBulkLines(area.value);
@@ -547,6 +768,41 @@
     save(); render();
     if(added > 0) area.value = "";
     toast(added + "件追加しました。" + (skipped ? "（重複" + skipped + "件は除きました）" : ""));
+  });
+
+  // 記録の書き出し／読み込み（URLやブラウザが変わっても持ち運べるように）
+  var backupText = document.getElementById("backupText");
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var payload = {
+      app: "task-game-island",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    backupText.value = JSON.stringify(payload);
+    copyText(backupText.value, "記録を書き出してコピーしました。大事な場所に貼って保管してください。", backupText);
+  });
+  document.getElementById("importBtn").addEventListener("click", function(){
+    var text = backupText.value.trim();
+    if(!text){
+      toast("読み込む記録を貼ってください。");
+      return;
+    }
+    var parsed;
+    try{ parsed = JSON.parse(text); }catch(e){
+      toast("読み込めませんでした。書き出した文をそのまま貼ってください。");
+      return;
+    }
+    var data = (isPlainObject(parsed) && isPlainObject(parsed.data)) ? parsed.data : parsed;
+    if(!isPlainObject(data) ||
+       !(Array.isArray(data.tasks) || Array.isArray(data.completions) || isPlainObject(data.pauses))){
+      toast("読み込めませんでした。タスクゲームの記録ではないようです。");
+      return;
+    }
+    if(!confirm("今の記録を、貼った記録で置き換えますか？今の記録は上書きされます。")) return;
+    state = normalizeState(data, true);
+    save(); render();
+    toast("記録を読み込みました。合計 " + totalXp() + " 経験値です。");
   });
 
   render();
