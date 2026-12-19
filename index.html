@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タスクゲーム — 島が育つ最小単位</title>
+<meta name="description" content="最小単位のタスクをやると経験値が入り、島や街が少しずつ育つタスクゲーム。記録はブラウザの中だけに残ります。">
+<style>
+  :root{
+    --bg:#eef6f3; --card:#ffffff; --ink:#243b36; --muted:#6b837c;
+    --accent:#2e8b6e; --accent-soft:#dff2e9; --sand:#f6e3b4; --sea:#bfe3ea;
+    --line:#dce9e3; --warn:#b4552d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+  header h1{font-size:1.5rem;margin:8px 0 2px}
+  header p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .island-card{padding:0;overflow:hidden}
+  .island-scene{display:block;width:100%;height:auto}
+  .island-meta{padding:12px 16px 16px}
+  .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .level{font-weight:700;font-size:1.05rem}
+  .xp{color:var(--muted);font-size:.9rem}
+  .bar{height:10px;background:var(--accent-soft);border-radius:999px;margin-top:8px;overflow:hidden}
+  .bar > div{height:100%;background:var(--accent);border-radius:999px;transition:width .5s ease}
+  .next-note{font-size:.85rem;color:var(--muted);margin-top:6px}
+  h2{font-size:1.05rem;margin:0 0 10px}
+  .task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task-main{flex:1;min-width:0}
+  .task-name{font-weight:700;word-break:break-word}
+  .task-min{color:var(--muted);font-size:.88rem;word-break:break-word}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--accent);
+    background:var(--accent);color:#fff;padding:8px 16px;font-weight:700;white-space:nowrap}
+  button:disabled{opacity:.55;cursor:default}
+  button.ghost{background:#fff;color:var(--accent)}
+  button.small{padding:5px 12px;font-size:.85rem}
+  button.danger{background:#fff;color:var(--warn);border-color:#e5c4b5;font-weight:400}
+  .done-label{color:var(--accent);font-weight:700;white-space:nowrap}
+  .pause-count{font-size:.95rem;margin:6px 0 10px}
+  .pause-note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  form.add{display:grid;gap:8px}
+  form.add input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+  .guide p{margin:0 0 10px;font-size:.94rem}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--accent-soft);color:var(--accent);border-color:transparent;
+    padding:5px 12px;font-size:.85rem;font-weight:400}
+  .subnote{color:var(--muted);font-size:.88rem;margin:8px 0}
+  .bulk{display:grid;gap:8px;margin-top:14px}
+  .bulk textarea,details textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;width:100%;min-height:96px;resize:vertical}
+  details{margin-top:8px}
+  details summary{cursor:pointer;color:var(--accent);font-size:.9rem}
+  details textarea{margin-top:8px;min-height:150px;font-size:.88rem}
+  h3{font-size:.98rem;margin:16px 0 4px}
+  .history{display:grid;gap:4px}
+  .hist-row{display:grid;grid-template-columns:5.2em 1fr auto;gap:8px;align-items:center;font-size:.88rem}
+  .hist-bar{height:8px;background:var(--accent-soft);border-radius:999px;overflow:hidden}
+  .hist-bar > div{height:100%;background:var(--accent)}
+  .hist-row.today .hist-date{font-weight:700}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+    max-width:92vw;text-align:center;font-size:.92rem;z-index:10;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:8px}
+  .grow{opacity:0;transform:scale(.6);transform-origin:center;transform-box:fill-box;transition:opacity .6s ease,transform .6s ease}
+  .grow.on{opacity:1;transform:scale(1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>タスクゲーム</h1>
+    <p>最小単位をひとつやったら「できた」。経験値が入って、島が少しずつ育ちます。できなかった日も減りません。</p>
+  </header>
+
+  <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
+    <h2>はじめに</h2>
+    <p>下の初期タスクは例です。自分の生活に合わないものは削除して、「タスクを追加」から自分のタスクに置き換えてください。最小単位は、やる気がない日でもできるくらい小さいのがコツです。</p>
+    <p>考えるのが面倒なときは、下の方にある「AIに考えてもらう文をコピー」で、自分のAIに最小単位を考えてもらえます。</p>
+    <button type="button" class="ghost small" id="guideClose">わかった</button>
+  </section>
+
+  <section class="card island-card" aria-label="島">
+    <svg class="island-scene" viewBox="0 0 640 300" role="img" aria-label="育っていく島">
+      <rect x="0" y="0" width="640" height="300" fill="#dff1f5"/>
+      <circle cx="556" cy="52" r="26" fill="#ffd970"/>
+      <ellipse cx="110" cy="56" rx="46" ry="16" fill="#ffffff" opacity=".85"/>
+      <ellipse cx="430" cy="40" rx="38" ry="13" fill="#ffffff" opacity=".7"/>
+      <rect x="0" y="212" width="640" height="88" fill="#bfe3ea"/>
+      <path d="M70 236 Q320 150 570 236 Q560 268 320 272 Q80 268 70 236 Z" fill="#f6e3b4"/>
+      <path d="M120 232 Q320 168 520 232 Q500 254 320 256 Q140 254 120 232 Z" fill="#a8d8a8"/>
+      <!-- 若木 -->
+      <g class="grow" data-xp="10">
+        <rect x="196" y="196" width="7" height="26" fill="#8a5a3b"/>
+        <circle cx="200" cy="182" r="24" fill="#4da96b"/>
+        <circle cx="182" cy="194" r="16" fill="#5cb87c"/>
+        <circle cx="218" cy="194" r="16" fill="#5cb87c"/>
+      </g>
+      <!-- 花畑 -->
+      <g class="grow" data-xp="20">
+        <circle cx="262" cy="238" r="6" fill="#f28bb4"/><circle cx="284" cy="246" r="6" fill="#ffd970"/>
+        <circle cx="306" cy="238" r="6" fill="#f28bb4"/><circle cx="328" cy="246" r="6" fill="#ffffff"/>
+        <circle cx="350" cy="238" r="6" fill="#ffd970"/><circle cx="372" cy="246" r="6" fill="#f28bb4"/>
+      </g>
+      <!-- 家 -->
+      <g class="grow" data-xp="40">
+        <rect x="398" y="196" width="52" height="40" fill="#fff7e8"/>
+        <path d="M392 198 L424 172 L456 198 Z" fill="#c96f4a"/>
+        <rect x="416" y="212" width="16" height="24" fill="#8a5a3b"/>
+        <rect x="404" y="206" width="10" height="10" fill="#bfe3ea"/>
+      </g>
+      <!-- 大きな木 -->
+      <g class="grow" data-xp="60">
+        <rect x="140" y="176" width="10" height="48" fill="#7a4e30"/>
+        <circle cx="145" cy="150" r="36" fill="#3d9660"/>
+        <circle cx="116" cy="168" r="24" fill="#4da96b"/>
+        <circle cx="174" cy="168" r="24" fill="#4da96b"/>
+      </g>
+      <!-- 灯台 -->
+      <g class="grow" data-xp="90">
+        <path d="M492 238 L500 158 L522 158 L530 238 Z" fill="#ffffff"/>
+        <path d="M496 206 L526 206 L528 224 L494 224 Z" fill="#e2604d"/>
+        <path d="M499 176 L523 176 L524 190 L498 190 Z" fill="#e2604d"/>
+        <rect x="498" y="142" width="26" height="16" fill="#ffd970"/>
+        <path d="M494 142 L511 128 L528 142 Z" fill="#5a6b66"/>
+      </g>
+      <!-- 2軒目の家 -->
+      <g class="grow" data-xp="120">
+        <rect x="300" y="188" width="44" height="34" fill="#eaf3ff"/>
+        <path d="M295 190 L322 168 L349 190 Z" fill="#5a7fa6"/>
+        <rect x="315" y="202" width="14" height="20" fill="#8a5a3b"/>
+      </g>
+      <!-- 橋と星 -->
+      <g class="grow" data-xp="160">
+        <path d="M60 262 Q110 238 160 262" stroke="#c96f4a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M250 60 l4 10 10 1 -8 7 2 10 -8 -6 -8 6 2 -10 -8 -7 10 -1 Z" fill="#ffd970"/>
+        <path d="M330 36 l3 8 8 1 -6 5 2 8 -7 -4 -6 4 2 -8 -6 -5 8 -1 Z" fill="#ffd970"/>
+      </g>
+    </svg>
+    <div class="island-meta">
+      <div class="level-row">
+        <span class="level" id="levelLabel">島レベル 1</span>
+        <span class="xp" id="xpLabel">合計 0 経験値</span>
+      </div>
+      <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+      <div class="next-note" id="nextNote"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="今日のタスク">
+    <h2>今日の最小単位</h2>
+    <div id="taskList"></div>
+  </section>
+
+  <section class="card" aria-label="マストドン、投稿しなかった">
+    <h2>マストドン、投稿しなかった</h2>
+    <p class="pause-count" id="pauseCount"></p>
+    <div class="row">
+      <button type="button" id="pauseBtn">止まれた</button>
+      <button type="button" id="pauseUndo" class="ghost small">1回戻す</button>
+    </div>
+    <p class="pause-note">やりたくなったけど気づいて止まれたら、何回でも押せます。経験値は1回+2で、1日5回分まで。6回目からは回数だけ残ります。投稿しても減りません。</p>
+  </section>
+
+  <section class="card" aria-label="タスクを追加">
+    <h2>タスクを追加</h2>
+    <form class="add" id="addForm">
+      <input id="newName" type="text" maxlength="30" placeholder="タスク名（例：読書）" required>
+      <div class="chips" id="minChips" aria-label="最小単位の型"></div>
+      <input id="newMin" type="text" maxlength="60" placeholder="最小単位（例：1ページ開く）" required>
+      <button type="submit" class="ghost">追加する</button>
+    </form>
+
+    <h3>AIに最小単位を考えてもらう</h3>
+    <p class="subnote">下の文をコピーして、自分のAIに貼ってください。続けたい習慣を書き足すと、「タスク名 | 最小単位」の形で返ってきます。このページ自体はAIやサーバーを使いません。</p>
+    <div class="row">
+      <button type="button" id="copyPromptBtn" class="ghost">AIに考えてもらう文をコピー</button>
+    </div>
+    <details id="promptDetails">
+      <summary>依頼文を表示する</summary>
+      <textarea id="aiPromptText" readonly aria-label="AIへの依頼文"></textarea>
+    </details>
+
+    <div class="bulk">
+      <h3>AIの答えを一括登録</h3>
+      <p class="subnote">AIの答えをそのまま貼ってください。「タスク名 | 最小単位」の行だけを拾って登録します。</p>
+      <textarea id="bulkText" placeholder="読書 | 本を開くだけ&#10;運動 | 5分歩く" aria-label="一括登録するタスク"></textarea>
+      <button type="button" id="bulkBtn" class="ghost">まとめて追加する</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="直近14日の記録">
+    <h2>直近14日の記録</h2>
+    <div class="history" id="history"></div>
+  </section>
+
+  <footer>記録はこのブラウザの中だけに保存されます。サーバーには送られません。</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "task-game-island-v1";
+  var TASK_XP = 10, PAUSE_XP = 2, PAUSE_XP_MAX_PER_DAY = 5;
+  var DEFAULT_TASKS = [
+    {name:"モルフォ", minimum:"本を開いて、紙を出す"},
+    {name:"勉強", minimum:"練習問題を1問"},
+    {name:"市区町村パズル", minimum:"開くだけ"},
+    {name:"ダイエット", minimum:"5分歩く"},
+    {name:"小説", minimum:"1行書く"},
+    {name:"エッセイ", minimum:"1行書く"},
+    {name:"イラスト", minimum:"少し描く"},
+    {name:"夜のスマホ", minimum:"充電場所に置く"}
+  ];
+  var MILESTONES = [
+    {xp:10, label:"若木"}, {xp:20, label:"花畑"}, {xp:40, label:"家"},
+    {xp:60, label:"大きな木"}, {xp:90, label:"灯台"}, {xp:120, label:"2軒目の家"},
+    {xp:160, label:"橋と星"}
+  ];
+  var MINIMUM_CHIPS = ["開くだけ", "1問だけ", "1行だけ", "5分だけ",
+                       "紙を出すだけ", "置くだけ", "1ページだけ", "少しだけ"];
+  var AI_PROMPT = [
+    "私が続けたい習慣を、できるだけ小さい「最小単位」に縮めてください。",
+    "",
+    "続けたい習慣：（ここに書きたい習慣を書いてください。例：読書、運動、勉強）",
+    "",
+    "条件：",
+    "・やる気がない日でもできるくらい小さくすること（例：「本を開くだけ」「1問だけ」「5分だけ」）",
+    "・できなかった日も責めないで済むような、軽い単位にすること",
+    "・全部で3〜5個に絞ること",
+    "・出力は次の形式の行だけにすること（説明や前置きは不要です）",
+    "",
+    "タスク名 | 最小単位",
+    "",
+    "例：",
+    "読書 | 本を開くだけ",
+    "運動 | 5分歩く"
+  ].join("\n");
+
+  // 「タスク名 | 最小単位」形式の行だけを拾う。区切りは | ： : に対応。
+  function parseBulkLines(text){
+    var out = [];
+    String(text || "").split(/\r?\n/).forEach(function(line){
+      var s = line.trim()
+        .replace(/^[-*・]\s*/, "")
+        .replace(/^\d+[.)、]\s*/, "")
+        .replace(/\*\*/g, "")
+        .trim();
+      if(!s) return;
+      var m = s.match(/^(.+?)\s*[|｜：:]\s*(.+)$/);
+      if(!m) return;
+      var name = m[1].trim().slice(0, 30);
+      var minimum = m[2].trim().slice(0, 60);
+      if(name && minimum) out.push({name: name, minimum: minimum});
+    });
+    return out;
+  }
+
+  function todayStr(d){
+    d = d || new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function uid(){ return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && Array.isArray(s.tasks) && Array.isArray(s.completions) && s.pauses){
+          // 既存の利用者には、はじめの案内を出し直さない
+          if(typeof s.guideDismissed !== "boolean") s.guideDismissed = true;
+          return s;
+        }
+      }
+    }catch(e){}
+    return {
+      tasks: DEFAULT_TASKS.map(function(t){ return {id:uid(), name:t.name, minimum:t.minimum}; }),
+      completions: [],   // {date, taskId, taskName, xp}
+      pauses: {},        // {"YYYY-MM-DD": count}
+      guideDismissed: false
+    };
+  }
+  var state = load();
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function totalXp(){
+    var xp = 0;
+    state.completions.forEach(function(c){ xp += c.xp || 0; });
+    Object.keys(state.pauses).forEach(function(d){
+      xp += Math.min(state.pauses[d], PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
+    });
+    return xp;
+  }
+  function doneToday(taskId){
+    var t = todayStr();
+    return state.completions.some(function(c){ return c.date === t && c.taskId === taskId; });
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  function renderIsland(xp){
+    document.querySelectorAll(".grow").forEach(function(g){
+      g.classList.toggle("on", xp >= Number(g.getAttribute("data-xp")));
+    });
+    var level = Math.floor(xp / 50) + 1;
+    var inLevel = xp % 50;
+    document.getElementById("levelLabel").textContent = "島レベル " + level;
+    document.getElementById("xpLabel").textContent = "合計 " + xp + " 経験値";
+    document.getElementById("xpBar").style.width = (inLevel / 50 * 100) + "%";
+    var next = MILESTONES.filter(function(m){ return xp < m.xp; })[0];
+    document.getElementById("nextNote").textContent = next
+      ? "あと " + (next.xp - xp) + " 経験値で、島に「" + next.label + "」ができます。"
+      : "島はすっかり育ちました。ここからは、のんびり増やしていけます。";
+  }
+
+  function renderTasks(){
+    var list = document.getElementById("taskList");
+    list.innerHTML = "";
+    if(state.tasks.length === 0){
+      list.innerHTML = "<p>タスクはまだありません。下から追加できます。</p>";
+      return;
+    }
+    state.tasks.forEach(function(task){
+      var row = document.createElement("div");
+      row.className = "task";
+
+      var main = document.createElement("div");
+      main.className = "task-main";
+      var name = document.createElement("div");
+      name.className = "task-name";
+      name.textContent = task.name;
+      var min = document.createElement("div");
+      min.className = "task-min";
+      min.textContent = task.minimum;
+      main.appendChild(name); main.appendChild(min);
+      row.appendChild(main);
+
+      if(doneToday(task.id)){
+        var label = document.createElement("span");
+        label.className = "done-label";
+        label.textContent = "できた ✓";
+        row.appendChild(label);
+        var undo = document.createElement("button");
+        undo.type = "button"; undo.className = "ghost small"; undo.textContent = "戻す";
+        undo.addEventListener("click", function(){
+          var t = todayStr();
+          state.completions = state.completions.filter(function(c){
+            return !(c.date === t && c.taskId === task.id);
+          });
+          save(); render();
+        });
+        row.appendChild(undo);
+      }else{
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.textContent = "できた";
+        btn.addEventListener("click", function(){
+          var before = totalXp();
+          state.completions.push({date: todayStr(), taskId: task.id, taskName: task.name, xp: TASK_XP});
+          save(); render();
+          var after = totalXp();
+          var grown = MILESTONES.filter(function(m){ return before < m.xp && after >= m.xp; })[0];
+          toast(grown ? "島に「" + grown.label + "」ができた！ +" + TASK_XP + "経験値"
+                      : task.name + "、できた。+" + TASK_XP + "経験値");
+        });
+        row.appendChild(btn);
+      }
+
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "danger small"; del.textContent = "削除";
+      del.setAttribute("aria-label", task.name + "を削除");
+      del.addEventListener("click", function(){
+        if(!confirm("「" + task.name + "」をタスクから外しますか？過去の記録と経験値は残ります。")) return;
+        state.tasks = state.tasks.filter(function(t){ return t.id !== task.id; });
+        save(); render();
+      });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function renderPause(){
+    var t = todayStr();
+    var count = state.pauses[t] || 0;
+    var xp = Math.min(count, PAUSE_XP_MAX_PER_DAY) * PAUSE_XP;
+    document.getElementById("pauseCount").textContent =
+      count === 0 ? "今日はまだ0回です。"
+                  : "今日 " + count + "回止まれた（+" + xp + "経験値）" +
+                    (count >= PAUSE_XP_MAX_PER_DAY ? "。今日の経験値はいっぱい。ここからは記録だけ残ります。" : "");
+    document.getElementById("pauseUndo").disabled = count === 0;
+  }
+
+  function renderHistory(){
+    var wrap = document.getElementById("history");
+    wrap.innerHTML = "";
+    var days = [];
+    for(var i = 13; i >= 0; i--){
+      var d = new Date(); d.setDate(d.getDate() - i);
+      days.push(todayStr(d));
+    }
+    var counts = days.map(function(date){
+      var tasks = state.completions.filter(function(c){ return c.date === date; }).length;
+      var pauses = state.pauses[date] || 0;
+      return {date: date, tasks: tasks, pauses: pauses, total: tasks + pauses};
+    });
+    var max = Math.max(1, Math.max.apply(null, counts.map(function(c){ return c.total; })));
+    counts.forEach(function(c){
+      var row = document.createElement("div");
+      row.className = "hist-row" + (c.date === todayStr() ? " today" : "");
+      var label = document.createElement("span");
+      label.className = "hist-date";
+      label.textContent = c.date.slice(5).replace("-", "/");
+      var barWrap = document.createElement("div");
+      barWrap.className = "hist-bar";
+      var bar = document.createElement("div");
+      bar.style.width = (c.total / max * 100) + "%";
+      barWrap.appendChild(bar);
+      var num = document.createElement("span");
+      num.textContent = c.total === 0 ? "—" : "できた " + c.tasks + " / 止まれた " + c.pauses;
+      row.appendChild(label); row.appendChild(barWrap); row.appendChild(num);
+      wrap.appendChild(row);
+    });
+  }
+
+  function render(){
+    renderIsland(totalXp());
+    renderTasks();
+    renderPause();
+    renderHistory();
+  }
+
+  document.getElementById("pauseBtn").addEventListener("click", function(){
+    var t = todayStr();
+    var before = totalXp();
+    state.pauses[t] = (state.pauses[t] || 0) + 1;
+    save(); render();
+    var gained = totalXp() - before;
+    toast(gained > 0 ? "止まれた。+" + gained + "経験値" : "止まれた。記録に残しました。");
+  });
+  document.getElementById("pauseUndo").addEventListener("click", function(){
+    var t = todayStr();
+    if(!state.pauses[t]) return;
+    state.pauses[t] -= 1;
+    if(state.pauses[t] <= 0) delete state.pauses[t];
+    save(); render();
+  });
+
+  document.getElementById("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("newName").value.trim();
+    var min = document.getElementById("newMin").value.trim();
+    if(!name || !min) return;
+    state.tasks.push({id: uid(), name: name, minimum: min});
+    save(); render();
+    e.target.reset();
+    toast("「" + name + "」を追加しました。");
+  });
+
+  // はじめの案内（初めての人だけ。閉じたら再表示しない）
+  var guideCard = document.getElementById("guideCard");
+  if(!state.guideDismissed) guideCard.hidden = false;
+  document.getElementById("guideClose").addEventListener("click", function(){
+    state.guideDismissed = true;
+    save();
+    guideCard.hidden = true;
+  });
+
+  // 最小単位の型チップ
+  var chipsWrap = document.getElementById("minChips");
+  MINIMUM_CHIPS.forEach(function(text){
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = text;
+    chip.addEventListener("click", function(){
+      var input = document.getElementById("newMin");
+      input.value = text;
+      input.focus();
+    });
+    chipsWrap.appendChild(chip);
+  });
+
+  // AIへの依頼文コピー（サーバーもトークンも使わない）
+  var promptText = document.getElementById("aiPromptText");
+  promptText.value = AI_PROMPT;
+  document.getElementById("copyPromptBtn").addEventListener("click", function(){
+    function fallback(){
+      document.getElementById("promptDetails").open = true;
+      promptText.focus();
+      promptText.select();
+      var copied = false;
+      try{ copied = document.execCommand("copy"); }catch(e){}
+      toast(copied ? "依頼文をコピーしました。"
+                   : "コピーできませんでした。下の文を選択してコピーしてください。");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(AI_PROMPT).then(function(){
+        toast("依頼文をコピーしました。自分のAIに貼ってください。");
+      }, fallback);
+    }else{
+      fallback();
+    }
+  });
+
+  // AIの答えの一括登録
+  document.getElementById("bulkBtn").addEventListener("click", function(){
+    var area = document.getElementById("bulkText");
+    var parsed = parseBulkLines(area.value);
+    if(parsed.length === 0){
+      toast("登録できる行がありませんでした。「タスク名 | 最小単位」の形で貼ってください。");
+      return;
+    }
+    var seen = {};
+    state.tasks.forEach(function(t){ seen[t.name + "\n" + t.minimum] = true; });
+    var added = 0, skipped = 0;
+    parsed.forEach(function(p){
+      var key = p.name + "\n" + p.minimum;
+      if(seen[key]){ skipped++; return; }
+      seen[key] = true;
+      state.tasks.push({id: uid(), name: p.name, minimum: p.minimum});
+      added++;
+    });
+    save(); render();
+    if(added > 0) area.value = "";
+    toast(added + "件追加しました。" + (skipped ? "（重複" + skipped + "件は除きました）" : ""));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
