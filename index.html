@@ -411,7 +411,7 @@
     <div class="fold-body">
     <p class="subnote" id="storyResident"></p>
     <ul class="story-list" id="storyList"></ul>
-    <p class="story-empty" id="storyEmpty" hidden>まだ物語は始まったばかり。最小単位をひとつやると、ここに1行増えます。</p>
+    <p class="story-empty" id="storyEmpty" hidden>報酬を受け取ると、ここに物語が積もります。</p>
     <div class="row" style="margin-top:14px">
       <button type="button" id="shareBtn" class="ghost">島の様子をコピー</button>
     </div>
@@ -864,22 +864,8 @@
     return m ? Number(m[2]) + "月" + Number(m[3]) + "日" : null;
   }
   function storyEvents(){
+    // 物語には報酬の記録だけを書く（達成したタスクや止まれた記録は書かない）
     var events = [], order = 0;
-    state.completions.forEach(function(c){
-      var label = storyDateLabel(c.date);
-      if(!label) return;
-      var task = state.tasks.filter(function(t){ return t.id === c.taskId; })[0];
-      var name = c.taskName || (task ? task.name : "タスク");
-      events.push({date: c.date, order: order++,
-        text: label + "、" + name + "をできた。"});
-    });
-    Object.keys(state.pauses).sort().forEach(function(date){
-      var label = storyDateLabel(date);
-      if(!label) return;
-      var n = state.pauses[date];
-      events.push({date: date, order: order++,
-        text: label + "、投稿しなかった" + (n > 1 ? "（" + n + "回）" : "") + "。"});
-    });
     MILESTONES.forEach(function(m){
       var c = milestoneChoice(m);
       if(!c || !c.date) return;
@@ -898,7 +884,7 @@
   function renderStory(){
     document.getElementById("storyTitle").textContent = state.islandName + "の物語";
     document.getElementById("storyResident").textContent =
-      "住人は" + state.residentName + "。できたことと、島に増えたものが1行ずつ積もります。";
+      "住人は" + state.residentName + "。島に増えたものが1行ずつ積もります。";
     var events = storyEvents();
     var list = document.getElementById("storyList");
     list.innerHTML = "";
