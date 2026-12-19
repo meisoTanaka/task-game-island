@@ -385,10 +385,6 @@
       </div>
     </div>
     <div id="restraintList"></div>
-    <form class="restraint-add" id="restraintAddForm">
-      <input id="restraintName" type="text" maxlength="20" placeholder="例：お菓子、ゲーム、夜更かし" aria-label="しなかったタスクの名前">
-      <button type="submit" class="ghost small">追加する</button>
-    </form>
     <p class="pause-note">すべきでないけどしたいこと、気づいて止まれたら「しなかった」を押してください。何回でも押せます。経験値は合計で1回+2、1日5回分まで。6回目からは回数だけ残ります。してしまっても減りません。</p>
   </section>
 
@@ -401,6 +397,13 @@
       <div class="chips" id="minChips" aria-label="最小単位の型"></div>
       <input id="newMin" type="text" maxlength="60" placeholder="最小単位（例：1ページ開く）" required>
       <button type="submit" class="ghost">追加する</button>
+    </form>
+
+    <h3>したいけど、しなかったことを追加</h3>
+    <p class="subnote">すべきでないけどしたいこと、気づいて止まれたら「しなかった」を押す項目です。</p>
+    <form class="restraint-add" id="restraintAddForm">
+      <input id="restraintName" type="text" maxlength="20" placeholder="例：お菓子、ゲーム、夜更かし" aria-label="しなかったタスクの名前">
+      <button type="submit" class="ghost small">追加する</button>
     </form>
 
     <h3>AIに最小単位を考えてもらう</h3>
@@ -1009,7 +1012,7 @@
     if(state.restraintTasks.length === 0){
       var empty = document.createElement("p");
       empty.className = "subnote";
-      empty.textContent = "まだありません。下の欄から、止めたいことを追加できます。";
+      empty.textContent = "まだありません。「タスクを追加」から足せます。";
       list.appendChild(empty);
       return;
     }
