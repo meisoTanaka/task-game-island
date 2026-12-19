@@ -453,7 +453,9 @@
       <div class="row">
         <button type="button" id="exportBtn" class="ghost">記録を書き出す</button>
         <button type="button" id="importBtn" class="ghost">貼った記録を読み込む</button>
+        <button type="button" id="recordsJsonBtn" class="ghost">記録をJSONでコピー</button>
       </div>
+      <p class="subnote">「記録をJSONでコピー」は、やったこと・しなかったこと・島に増えた物を、日付や回数つきの読みやすいJSONにしてコピーします。</p>
     </div>
     </div>
   </details>
@@ -1392,6 +1394,91 @@
     backupText.value = JSON.stringify(payload);
     copyText(backupText.value, "記録を書き出してコピーしました。大事な場所に貼って保管してください。", backupText);
   });
+
+  // やったこと・しなかったこと・報酬を、人が読めるJSONにまとめる
+  function buildRecordsJson(){
+    var tasksById = {};
+    state.tasks.forEach(function(t){ tasksById[t.id] = t; });
+    var done = state.completions.map(function(c, order){
+      var task = tasksById[c.taskId];
+      var entry = {
+        date: c.date,
+        task: (typeof c.taskName === "string" && c.taskName.trim())
+          ? c.taskName.trim()
+          : (task ? task.name : "")
+      };
+      if(task && task.minimum) entry.minimum = task.minimum;
+      return {entry: entry, order: order};
+    }).sort(function(a, b){
+      if(a.entry.date !== b.entry.date) return a.entry.date < b.entry.date ? -1 : 1;
+      return a.order - b.order;
+    }).map(function(x){ return x.entry; });
+
+    var restraintById = {};
+    state.restraintTasks.forEach(function(t, order){
+      restraintById[t.id] = {name: t.name, order: order};
+    });
+    var didNot = [], unknownByDate = {};
+    Object.keys(state.restraintPauses).forEach(function(id){
+      var known = restraintById[id];
+      Object.keys(state.restraintPauses[id]).forEach(function(date){
+        var count = state.restraintPauses[id][date] || 0;
+        if(count <= 0) return;
+        if(known){
+          didNot.push({date: date, name: known.name, count: count, order: known.order});
+        }else{
+          unknownByDate[date] = (unknownByDate[date] || 0) + count;
+        }
+      });
+    });
+    Object.keys(unknownByDate).forEach(function(date){
+      didNot.push({date: date, count: unknownByDate[date], order: Number.MAX_SAFE_INTEGER});
+    });
+    didNot.sort(function(a, b){
+      if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.order - b.order;
+    });
+    didNot = didNot.map(function(x){
+      var entry = {date: x.date};
+      if(x.name) entry.name = x.name;
+      entry.count = x.count;
+      return entry;
+    });
+
+    var rewards = [];
+    MILESTONES.forEach(function(m, order){
+      var choice = milestoneChoice(m);
+      if(!choice) return;
+      var entry = {};
+      if(choice.date) entry.date = choice.date;
+      entry.item = m.label;
+      var color = m.colors[choice.choice];
+      if(color && color.name) entry.color = color.name;
+      rewards.push({entry: entry, order: order});
+    });
+    rewards.sort(function(a, b){
+      var ad = a.entry.date || "", bd = b.entry.date || "";
+      if(ad !== bd) return ad < bd ? -1 : 1;
+      return a.order - b.order;
+    });
+
+    return {
+      app: "task-game-island",
+      exportedAt: todayStr(),
+      islandName: state.islandName,
+      residentName: state.residentName,
+      level: islandLevel(),
+      xp: totalXp(),
+      done: done,
+      didNot: didNot,
+      rewards: rewards.map(function(x){ return x.entry; })
+    };
+  }
+  document.getElementById("recordsJsonBtn").addEventListener("click", function(){
+    backupText.value = JSON.stringify(buildRecordsJson(), null, 2);
+    copyText(backupText.value, "記録をJSONでコピーしました。", backupText);
+  });
+
   document.getElementById("importBtn").addEventListener("click", function(){
     var text = backupText.value.trim();
     if(!text){
