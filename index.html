@@ -93,13 +93,21 @@
   textarea{min-height:96px;resize:vertical}
   details{margin-top:10px}
   details summary{cursor:pointer;color:var(--accent);font-size:.92rem;font-weight:700}
+  details.fold{margin-top:0;padding:0;overflow:hidden}
+  details.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;
+    padding:16px 18px;font-size:1.08rem;font-weight:800;color:var(--ink);min-height:56px}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary::before{content:"▸";color:var(--accent);font-size:1rem;flex:0 0 auto}
+  details.fold[open]>summary::before{content:"▾"}
+  details.fold>summary .fold-hint{margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:400}
+  .fold-body{padding:2px 18px 18px}
   details textarea{margin-top:9px;min-height:150px;font-size:.88rem}
   .history{display:grid;gap:5px}
   .hist-row{display:grid;grid-template-columns:3.4em 1fr auto;gap:9px;align-items:center;font-size:.88rem}
   .hist-bar{height:9px;background:var(--accent-soft);border-radius:999px;overflow:hidden}
   .hist-bar>div{height:100%;background:var(--accent);border-radius:999px}
   .hist-row.today .hist-date{font-weight:800}
-  .backup{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .backup{display:grid;gap:9px}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:var(--bg);padding:11px 19px;border-radius:999px;opacity:0;
     pointer-events:none;transition:opacity .3s ease,transform .3s ease;max-width:92vw;
@@ -133,8 +141,22 @@
 <div class="wrap">
   <header>
     <h1>タスクゲーム</h1>
-    <p>最小単位をひとつやったら「できた」。経験値が入って、島が少しずつ育ちます。できなかった日も減りません。</p>
+    <p>最小単位をひとつやったら「できた」。島が少しずつ育ちます。</p>
   </header>
+
+  <section class="card reward-card" id="rewardCard" aria-label="島の報酬" hidden>
+    <h2 id="rewardTitle"></h2>
+    <p id="rewardText"></p>
+    <div class="color-choices" id="colorChoices"></div>
+    <p class="subnote" id="rewardNote"></p>
+  </section>
+
+  <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
+    <h2>はじめに</h2>
+    <p>下の初期タスクは例です。自分の生活に合わないものは削除して、「タスクを追加」から自分のタスクに置き換えてください。最小単位は、やる気がない日でもできるくらい小さいのがコツです。</p>
+    <p>考えるのが面倒なときは、下の「タスクを追加」を開くと、自分のAIに最小単位を考えてもらう文をコピーできます。</p>
+    <button type="button" class="ghost small" id="guideClose">わかった</button>
+  </section>
 
   <section class="card island-card" aria-label="島">
     <svg class="island-scene" id="islandScene" viewBox="0 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
@@ -311,20 +333,6 @@
     </details>
   </section>
 
-  <section class="card reward-card" id="rewardCard" aria-label="島の報酬" hidden>
-    <h2 id="rewardTitle"></h2>
-    <p id="rewardText"></p>
-    <div class="color-choices" id="colorChoices"></div>
-    <p class="subnote" id="rewardNote"></p>
-  </section>
-
-  <section class="card guide" id="guideCard" aria-label="はじめの案内" hidden>
-    <h2>はじめに</h2>
-    <p>下の初期タスクは例です。自分の生活に合わないものは削除して、「タスクを追加」から自分のタスクに置き換えてください。最小単位は、やる気がない日でもできるくらい小さいのがコツです。</p>
-    <p>考えるのが面倒なときは、下の方にある「AIに考えてもらう文をコピー」で、自分のAIに最小単位を考えてもらえます。</p>
-    <button type="button" class="ghost small" id="guideClose">わかった</button>
-  </section>
-
   <div class="date-head">
     <div class="date-row"><h2 id="dateLabel"></h2><span class="today-count" id="todayCount"></span></div>
     <p>最小単位でOK。できなかった日も、島は減らないよ。</p>
@@ -348,8 +356,9 @@
   </section>
 
 
-  <section class="card" aria-label="タスクを追加">
-    <h2>タスクを追加</h2>
+  <details class="card fold" aria-label="タスクを追加">
+    <summary><span>タスクを追加</span><span class="fold-hint">押すと開く</span></summary>
+    <div class="fold-body">
     <form class="add" id="addForm">
       <input id="newName" type="text" maxlength="30" placeholder="タスク名（例：読書）" required>
       <div class="chips" id="minChips" aria-label="最小単位の型"></div>
@@ -373,14 +382,20 @@
       <textarea id="bulkText" placeholder="読書 | 本を開くだけ&#10;運動 | 5分歩く" aria-label="一括登録するタスク"></textarea>
       <button type="button" id="bulkBtn" class="ghost">まとめて追加する</button>
     </div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card" aria-label="直近14日の記録">
-    <h2>直近14日の記録</h2>
+  <details class="card fold" aria-label="直近14日の記録">
+    <summary><span>直近14日の記録</span><span class="fold-hint">押すと開く</span></summary>
+    <div class="fold-body">
     <div class="history" id="history"></div>
+    </div>
+  </details>
 
+  <details class="card fold" aria-label="記録の持ち運び">
+    <summary><span>記録の持ち運び</span><span class="fold-hint">押すと開く</span></summary>
+    <div class="fold-body">
     <div class="backup">
-      <h3 style="margin-top:0">記録の持ち運び</h3>
       <p class="subnote">バージョンアップしても、同じURL・同じブラウザなら記録はそのまま残ります。URLやブラウザが変わるときは、書き出した文をコピーして、移った先で読み込んでください。</p>
       <textarea id="backupText" placeholder="書き出した記録がここに出ます。読み込むときは、書き出した文をここに貼ってください。" aria-label="記録の書き出しと読み込み"></textarea>
       <div class="row">
@@ -388,17 +403,20 @@
         <button type="button" id="importBtn" class="ghost">貼った記録を読み込む</button>
       </div>
     </div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card" aria-label="島の物語">
-    <h2 id="storyTitle">わたしの島の物語</h2>
+  <details class="card fold" aria-label="島の物語">
+    <summary><span id="storyTitle">わたしの島の物語</span><span class="fold-hint">押すと開く</span></summary>
+    <div class="fold-body">
     <p class="subnote" id="storyResident"></p>
     <ul class="story-list" id="storyList"></ul>
     <p class="story-empty" id="storyEmpty" hidden>まだ物語は始まったばかり。最小単位をひとつやると、ここに1行増えます。</p>
     <div class="row" style="margin-top:14px">
       <button type="button" id="shareBtn" class="ghost">島の様子をコピー</button>
     </div>
-  </section>
+    </div>
+  </details>
 
   <footer>記録はこのブラウザの中だけに保存されます。サーバーには送られません。</footer>
 </div>
@@ -692,7 +710,7 @@
     var list = document.getElementById("taskList");
     list.innerHTML = "";
     if(state.tasks.length === 0){
-      list.innerHTML = "<p>タスクはまだありません。下から追加できます。</p>";
+      list.innerHTML = "<p>タスクはまだありません。下の「タスクを追加」を開いて追加できます。</p>";
       return;
     }
     state.tasks.forEach(function(task){
