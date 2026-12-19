@@ -140,8 +140,15 @@
   @keyframes resident-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
   .wave{animation:wave-drift 5s ease-in-out infinite}
   @keyframes wave-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+  .heart-pop{pointer-events:none;opacity:0}
+  .heart-pop.show{animation:heart-float 1.4s ease-out}
+  @keyframes heart-float{
+    0%{opacity:0;transform:translateY(4px) scale(.6)}
+    25%{opacity:1;transform:translateY(0) scale(1)}
+    100%{opacity:0;transform:translateY(-18px) scale(1.05)}
+  }
   @media (prefers-reduced-motion: reduce){
-    .grow,.bob,.resident,.wave{animation:none!important;transition:none!important}
+    .grow,.bob,.resident,.wave,.heart-pop{animation:none!important;transition:none!important}
     .bar>div,.toast{transition:none!important}
   }
   @media (max-width:420px){
@@ -195,7 +202,7 @@
         </linearGradient>
       </defs>
       <rect x="0" y="0" width="1000" height="260" fill="url(#sky)"/>
-      <g class="grow" data-xp="750" fill="none" stroke-linecap="round">
+      <g class="grow" data-xp="2600" fill="none" stroke-linecap="round">
         <path d="M45 205 A165 165 0 0 1 375 205" data-rainbow-idx="0" stroke="#f28b82" stroke-width="8" opacity=".7"/>
         <path d="M58 205 A152 152 0 0 1 362 205" data-rainbow-idx="1" stroke="#ffd970" stroke-width="8" opacity=".7"/>
         <path d="M71 205 A139 139 0 0 1 349 205" data-rainbow-idx="2" stroke="#7cc48c" stroke-width="8" opacity=".7"/>
@@ -209,8 +216,8 @@
         <ellipse cx="542" cy="32" rx="28" ry="10" opacity=".8"/>
         <ellipse cx="850" cy="50" rx="38" ry="13"/><ellipse cx="880" cy="43" rx="25" ry="11"/>
       </g>
-      <g class="grow" data-xp="550"><g class="bob">
-        <path d="M112 26 q20 -13 32 4 q9 15 -6 28 l-20 0 q-15 -15 -6 -32Z" fill="#f28bb4" data-color-xp="550"/>
+      <g class="grow" data-xp="2000"><g class="bob">
+        <path d="M112 26 q20 -13 32 4 q9 15 -6 28 l-20 0 q-15 -15 -6 -32Z" fill="#f28bb4" data-color-xp="2000"/>
         <path d="M123 18 q8 17 4 40 M138 20 q-4 17 -7 38" stroke="#ffffff" stroke-width="5" fill="none" opacity=".65"/>
         <path d="M121 60 L127 72 M140 60 L134 72" stroke="#8a5a3b" stroke-width="2"/>
         <rect x="124" y="72" width="13" height="10" rx="2" fill="#a9744f"/>
@@ -224,10 +231,10 @@
         <path d="M880 232 q9 -6 18 0 q9 6 18 0"/>
         <path d="M140 244 q9 -6 18 0 q9 6 18 0"/>
       </g>
-      <g class="grow" data-xp="160">
+      <g class="grow" data-xp="600">
         <ellipse cx="368" cy="222" rx="30" ry="10" fill="#f6e3b4"/>
         <path d="M344 220 Q368 200 392 220 Q368 229 344 220Z" fill="#8fd09b"/>
-        <path d="M318 218 Q342 202 362 216" data-color-xp="160" data-color-attr="stroke" stroke="#c96f4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M318 218 Q342 202 362 216" data-color-xp="600" data-color-attr="stroke" stroke="#c96f4a" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M330 212 v8 M344 209 v9" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
       </g>
       <ellipse cx="500" cy="216" rx="455" ry="27" fill="#f6e3b4"/>
@@ -238,56 +245,56 @@
         <path d="M860 202 q2 -8 6 -11 M868 203 q-1 -8 -5 -11"/>
         <path d="M240 206 q2 -8 6 -11 M248 207 q-1 -8 -5 -11"/>
       </g>
-      <g class="grow" data-xp="400">
+      <g class="grow" data-xp="1500">
         <path d="M104 196 q2 -28 -3 -42 M102 172 q-12 -8 -20 -10 M103 166 q10 -11 20 -15" stroke="#7a4e30" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <circle cx="100" cy="140" r="25" fill="#f6b8cf" data-color-xp="400"/>
-        <circle cx="79" cy="153" r="16" fill="#f9c9da" data-color-xp="400"/><circle cx="122" cy="153" r="16" fill="#f9c9da" data-color-xp="400"/>
+        <circle cx="100" cy="140" r="25" fill="#f6b8cf" data-color-xp="1500"/>
+        <circle cx="79" cy="153" r="16" fill="#f9c9da" data-color-xp="1500"/><circle cx="122" cy="153" r="16" fill="#f9c9da" data-color-xp="1500"/>
         <circle cx="91" cy="133" r="4" fill="#fff"/><circle cx="112" cy="146" r="4" fill="#fff"/>
       </g>
-      <g class="grow" data-xp="1000">
+      <g class="grow" data-xp="3400">
         <rect x="186" y="128" width="42" height="44" rx="4" fill="#f3ead9"/>
         <rect x="179" y="112" width="16" height="60" rx="3" fill="#e9dcc4"/>
         <rect x="219" y="112" width="16" height="60" rx="3" fill="#e9dcc4"/>
-        <path d="M176 114 L187 97 L198 114Z" fill="#7a6fc0" data-color-xp="1000"/>
-        <path d="M216 114 L227 97 L238 114Z" fill="#7a6fc0" data-color-xp="1000"/>
+        <path d="M176 114 L187 97 L198 114Z" fill="#7a6fc0" data-color-xp="3400"/>
+        <path d="M216 114 L227 97 L238 114Z" fill="#7a6fc0" data-color-xp="3400"/>
         <path d="M187 97 v-12 l12 5 -12 5" fill="#e2604d"/>
         <path d="M200 172 v-16 a7 7 0 0 1 14 0 v16Z" fill="#8a5a3b"/>
         <rect x="183" y="124" width="7" height="10" rx="3.5" fill="#6db3d8"/>
         <rect x="224" y="124" width="7" height="10" rx="3.5" fill="#6db3d8"/>
       </g>
-      <g class="grow" data-xp="10">
+      <g class="grow" data-xp="30">
         <rect x="122" y="178" width="5" height="20" rx="2.5" fill="#8a5a3b"/>
-        <circle cx="124" cy="166" r="17" fill="#4da96b" data-color-xp="10"/>
-        <circle cx="110" cy="176" r="11" fill="#5cb87c" data-color-xp="10"/><circle cx="138" cy="176" r="11" fill="#5cb87c" data-color-xp="10"/>
+        <circle cx="124" cy="166" r="17" fill="#4da96b" data-color-xp="30"/>
+        <circle cx="110" cy="176" r="11" fill="#5cb87c" data-color-xp="30"/><circle cx="138" cy="176" r="11" fill="#5cb87c" data-color-xp="30"/>
         <circle cx="118" cy="162" r="3" fill="#f2a65a"/><circle cx="131" cy="170" r="3" fill="#f2a65a"/>
       </g>
-      <g class="grow" data-xp="40">
+      <g class="grow" data-xp="150">
         <rect x="196" y="166" width="42" height="34" rx="4" fill="#fff7e8"/>
-        <path d="M190 168 L217 146 L244 168Z" fill="#c96f4a" data-color-xp="40"/>
+        <path d="M190 168 L217 146 L244 168Z" fill="#c96f4a" data-color-xp="150"/>
         <rect x="210" y="181" width="13" height="19" rx="3" fill="#8a5a3b"/>
         <rect x="201" y="175" width="8" height="8" rx="2" fill="#bfe3ea"/>
         <rect x="226" y="175" width="8" height="8" rx="2" fill="#bfe3ea"/>
       </g>
-      <g class="grow" data-xp="220">
+      <g class="grow" data-xp="850">
         <path d="M262 198 L269 154 L281 154 L288 198Z" fill="#fff7e8"/>
         <path d="M265 156 L275 144 L285 156Z" fill="#c96f4a"/>
-        <g stroke="#8a5a3b" stroke-width="4.5" stroke-linecap="round" data-color-xp="220" data-color-attr="stroke">
+        <g stroke="#8a5a3b" stroke-width="4.5" stroke-linecap="round" data-color-xp="850" data-color-attr="stroke">
           <path d="M275 150 L275 126"/><path d="M275 150 L297 160"/>
           <path d="M275 150 L275 174"/><path d="M275 150 L253 140"/>
         </g>
         <circle cx="275" cy="150" r="4.5" fill="#8a5a3b"/>
         <rect x="269" y="183" width="11" height="15" rx="3" fill="#8a5a3b"/>
       </g>
-      <g class="grow" data-xp="70">
+      <g class="grow" data-xp="250">
         <path d="M246 198 h30 l-3 15 h-24Z" fill="#b8c4c0"/>
         <path d="M250 198 v-17 M272 198 v-17" stroke="#8a5a3b" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M243 183 L261 171 L279 183Z" fill="#c96f4a" data-color-xp="70"/>
+        <path d="M243 183 L261 171 L279 183Z" fill="#c96f4a" data-color-xp="250"/>
         <ellipse cx="261" cy="198" rx="15" ry="3.5" fill="#7d918a"/>
       </g>
-      <g class="grow" data-xp="110">
+      <g class="grow" data-xp="400">
         <path d="M302 212 L308 156 L322 156 L328 212Z" fill="#ffffff"/>
-        <path d="M305 188 L325 188 L327 200 L303 200Z" fill="#e2604d" data-color-xp="110"/>
-        <path d="M307 168 L323 168 L324 178 L306 178Z" fill="#e2604d" data-color-xp="110"/>
+        <path d="M305 188 L325 188 L327 200 L303 200Z" fill="#e2604d" data-color-xp="400"/>
+        <path d="M307 168 L323 168 L324 178 L306 178Z" fill="#e2604d" data-color-xp="400"/>
         <rect x="306" y="143" width="18" height="13" rx="2" fill="#ffd970"/>
         <path d="M303 143 L315 131 L327 143Z" fill="#5a6b66"/>
       </g>
@@ -296,16 +303,16 @@
         <path d="M507 181 q-12 -8 -18 -2 q6 9 18 2Z" fill="#5cb87c"/>
         <path d="M507 181 q10 -10 18 -4 q-5 10 -18 4Z" fill="#7cc48c"/>
       </g>
-      <g class="grow" data-xp="20">
+      <g class="grow" data-xp="80">
         <g stroke="#4da96b" stroke-width="1.8"><path d="M118 214v-6M142 219v-6M196 220v-6M232 219v-6M262 216v-6M288 213v-6"/></g>
-        <circle cx="118" cy="205" r="4" fill="#f28bb4" data-color-xp="20"/><circle cx="142" cy="210" r="4" fill="#ffd970" data-color-xp="20"/>
-        <circle cx="196" cy="211" r="4" fill="#ffffff" data-color-xp="20"/><circle cx="232" cy="210" r="4" fill="#f28bb4" data-color-xp="20"/>
-        <circle cx="262" cy="207" r="4" fill="#ffd970" data-color-xp="20"/><circle cx="288" cy="204" r="4" fill="#ffffff" data-color-xp="20"/>
+        <circle cx="118" cy="205" r="4" fill="#f28bb4" data-color-xp="80"/><circle cx="142" cy="210" r="4" fill="#ffd970" data-color-xp="80"/>
+        <circle cx="196" cy="211" r="4" fill="#ffffff" data-color-xp="80"/><circle cx="232" cy="210" r="4" fill="#f28bb4" data-color-xp="80"/>
+        <circle cx="262" cy="207" r="4" fill="#ffd970" data-color-xp="80"/><circle cx="288" cy="204" r="4" fill="#ffffff" data-color-xp="80"/>
       </g>
-      <g class="grow" data-xp="300">
+      <g class="grow" data-xp="1150">
         <path d="M22 228 h52 M32 228 v12 M64 228 v12" stroke="#a9744f" stroke-width="5" stroke-linecap="round"/>
         <g class="bob">
-          <path d="M84 236 h46 l-8 12 h-30Z" fill="#c96f4a" data-color-xp="300"/>
+          <path d="M84 236 h46 l-8 12 h-30Z" fill="#c96f4a" data-color-xp="1150"/>
           <path d="M107 236 v-30" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
           <path d="M109 208 l21 21 h-21Z" fill="#ffffff"/>
           <path d="M105 213 l-15 16 h15Z" fill="#ffe9a8"/>
@@ -336,6 +343,10 @@
           <path d="M159 168 Q160 156 168 154 Q174 153 174 160 Q174 166 170 168 Z" fill="#d94f3d"/>
           <circle cx="174" cy="155" r="3" fill="#ffffff"/>
           <rect x="158" y="165" width="15" height="4.5" rx="2.25" fill="#ffffff" transform="rotate(-6 165.5 167)"/>
+        </g>
+        <!-- 「できた」「しなかった」のとき、住人のとなりにふわっと出る♥ -->
+        <g id="heartPop" class="heart-pop" hidden aria-hidden="true">
+          <text x="190" y="178" font-size="17" fill="#f28bb4">♥</text>
         </g>
       </g>
     </svg>
@@ -478,54 +489,57 @@
     {name:"夜のスマホ", minimum:"充電場所に置く"}
   ];
   // colors: 報酬を受け取るときに5色から1つ選ぶ。選んだ色だけが島に残る。
+  // 必要経験値はゆっくり育つバランス（タスク+10、「しなかった」+2×1日5回分まで）。
+  // 旧バランスの必要経験値。保存データのキー移行にだけ使う。
+  var OLD_MILESTONE_XPS = [10, 20, 40, 70, 110, 160, 220, 300, 400, 550, 750, 1000];
   var MILESTONES = [
-    {xp:10, label:"若木", part:"葉", story:"若木が育った", colors:[
+    {xp:30, label:"若木", part:"葉", story:"若木が育った", colors:[
       {name:"みどり", value:"#4da96b"}, {name:"うすみどり", value:"#7cc48c"},
       {name:"オレンジ", value:"#f2a65a"}, {name:"ピンク", value:"#f28bb4"},
       {name:"あか", value:"#e2604d"}]},
-    {xp:20, label:"花畑", part:"花", story:"花畑が咲いた", colors:[
+    {xp:80, label:"花畑", part:"花", story:"花畑が咲いた", colors:[
       {name:"ピンク", value:"#f28bb4"}, {name:"きいろ", value:"#ffd970"},
       {name:"しろ", value:"#ffffff"}, {name:"むらさき", value:"#b39ddb"},
       {name:"あか", value:"#f28b82"}]},
-    {xp:40, label:"小さな家", part:"屋根", story:"小さな家が建った", colors:[
+    {xp:150, label:"小さな家", part:"屋根", story:"小さな家が建った", colors:[
       {name:"ちゃいろ", value:"#c96f4a"}, {name:"あか", value:"#e2604d"},
       {name:"みどり", value:"#5a8f7b"}, {name:"あお", value:"#6db3d8"},
       {name:"むらさき", value:"#7a6fc0"}]},
-    {xp:70, label:"井戸", part:"屋根", story:"井戸ができた", colors:[
+    {xp:250, label:"井戸", part:"屋根", story:"井戸ができた", colors:[
       {name:"ちゃいろ", value:"#c96f4a"}, {name:"あか", value:"#e2604d"},
       {name:"みどり", value:"#5a8f7b"}, {name:"あお", value:"#6db3d8"},
       {name:"きいろ", value:"#e3b341"}]},
-    {xp:110, label:"灯台", part:"縞", story:"灯台が建った", colors:[
+    {xp:400, label:"灯台", part:"縞", story:"灯台が建った", colors:[
       {name:"あか", value:"#e2604d"}, {name:"ティール", value:"#1d7a8c"},
       {name:"あお", value:"#6db3d8"}, {name:"オレンジ", value:"#f2a65a"},
       {name:"むらさき", value:"#7a6fc0"}]},
-    {xp:160, label:"橋と小さな島", part:"橋", story:"橋がかかった", colors:[
+    {xp:600, label:"橋と小さな島", part:"橋", story:"橋がかかった", colors:[
       {name:"ちゃいろ", value:"#c96f4a"}, {name:"あか", value:"#e2604d"},
       {name:"ティール", value:"#1d7a8c"}, {name:"こげちゃ", value:"#8a5a3b"},
       {name:"むらさき", value:"#7a6fc0"}]},
-    {xp:220, label:"風車", part:"羽根", story:"風車が建った", colors:[
+    {xp:850, label:"風車", part:"羽根", story:"風車が建った", colors:[
       {name:"こげちゃ", value:"#8a5a3b"}, {name:"あか", value:"#e2604d"},
       {name:"ティール", value:"#1d7a8c"}, {name:"オレンジ", value:"#f2a65a"},
       {name:"むらさき", value:"#7a6fc0"}]},
-    {xp:300, label:"港と船", part:"船", story:"港と船ができた", colors:[
+    {xp:1150, label:"港と船", part:"船", story:"港と船ができた", colors:[
       {name:"ちゃいろ", value:"#c96f4a"}, {name:"あか", value:"#e2604d"},
       {name:"ティール", value:"#1d7a8c"}, {name:"あお", value:"#6db3d8"},
       {name:"きいろ", value:"#e3b341"}]},
-    {xp:400, label:"桜の大木", part:"花", story:"桜の大木が咲いた", colors:[
+    {xp:1500, label:"桜の大木", part:"花", story:"桜の大木が咲いた", colors:[
       {name:"さくらいろ", value:"#f6b8cf"}, {name:"こいピンク", value:"#f28bb4"},
       {name:"しろ", value:"#ffffff"}, {name:"むらさき", value:"#b39ddb"},
       {name:"きいろ", value:"#ffd970"}]},
-    {xp:550, label:"気球", part:"気球", story:"気球が浮かんだ", colors:[
+    {xp:2000, label:"気球", part:"気球", story:"気球が浮かんだ", colors:[
       {name:"ピンク", value:"#f28bb4"}, {name:"あか", value:"#e2604d"},
       {name:"あお", value:"#6db3d8"}, {name:"きいろ", value:"#ffd970"},
       {name:"みどり", value:"#7cc48c"}]},
-    {xp:750, label:"虹", part:"虹", story:"虹がかかった", colors:[
+    {xp:2600, label:"虹", part:"虹", story:"虹がかかった", colors:[
       {name:"いつもの虹", value:["#f28b82","#ffd970","#7cc48c","#6db3d8"]},
       {name:"パステル", value:["#f6b8cf","#ffe9a8","#b5e3c0","#bfe3ea"]},
       {name:"ゆうやけ", value:["#e2604d","#f2a65a","#ffd970","#f28bb4"]},
       {name:"うみ", value:["#6db3d8","#3aa6bd","#7cc48c","#1d7a8c"]},
       {name:"キャンディ", value:["#f28bb4","#b39ddb","#ffd970","#7cc48c"]}]},
-    {xp:1000, label:"お城", part:"屋根", story:"お城が建った", colors:[
+    {xp:3400, label:"お城", part:"屋根", story:"お城が建った", colors:[
       {name:"むらさき", value:"#7a6fc0"}, {name:"あか", value:"#e2604d"},
       {name:"ティール", value:"#1d7a8c"}, {name:"あお", value:"#6db3d8"},
       {name:"ピンク", value:"#f28bb4"}]}
@@ -536,17 +550,17 @@
   // 既定位置は、広げる前の島（横400）を中央に置いたときの場所。
   var WORLD_WIDTH = 1000, VIEW_WIDTH = 400, WORLD_HEIGHT = 260;
   var DEFAULT_POSITIONS = {
-    "10": {x:424, y:196}, "20": {x:503, y:214}, "40": {x:517, y:200},
-    "70": {x:561, y:213}, "110": {x:615, y:212}, "160": {x:655, y:222},
-    "220": {x:575, y:198}, "300": {x:380, y:240}, "400": {x:402, y:196},
-    "550": {x:428, y:82}, "750": {x:510, y:205}, "1000": {x:507, y:172},
+    "30": {x:424, y:196}, "80": {x:503, y:214}, "150": {x:517, y:200},
+    "250": {x:561, y:213}, "400": {x:615, y:212}, "600": {x:655, y:222},
+    "850": {x:575, y:198}, "1150": {x:380, y:240}, "1500": {x:402, y:196},
+    "2000": {x:428, y:82}, "2600": {x:510, y:205}, "3400": {x:507, y:172},
     "resident": {x:467, y:207}
   };
   // 置ける範囲。陸地の物は陸地、海の物は海、空の物は空。
   function positionRange(key){
-    if(key === "160" || key === "300") return {minX:60, maxX:940, minY:206, maxY:246};
-    if(key === "550") return {minX:60, maxX:940, minY:45, maxY:125};
-    if(key === "750") return {minX:200, maxX:800, minY:165, maxY:220};
+    if(key === "600" || key === "1150") return {minX:60, maxX:940, minY:206, maxY:246};
+    if(key === "2000") return {minX:60, maxX:940, minY:45, maxY:125};
+    if(key === "2600") return {minX:200, maxX:800, minY:165, maxY:220};
     return {minX:95, maxX:905, minY:140, maxY:220};
   }
   function clampPosition(key, x, y){
@@ -704,9 +718,27 @@
       out.islandName = s.islandName.trim().slice(0, 20);
     if(typeof s.residentName === "string" && s.residentName.trim())
       out.residentName = s.residentName.trim().slice(0, 20);
+    // 旧バランスの保存データは、色と位置のキーが旧・必要経験値になっている。
+    // 旧キーだけにある物（10・20・40など）があれば旧形式とみなし、順番で新キーへ移す。
+    var legacyKeys = isPlainObject(s.milestoneChoices) || isPlainObject(s.positions);
+    if(legacyKeys){
+      var newKeySet = {};
+      MILESTONES.forEach(function(m){ newKeySet[String(m.xp)] = true; });
+      legacyKeys = [s.milestoneChoices, s.positions].some(function(obj){
+        return isPlainObject(obj) && OLD_MILESTONE_XPS.some(function(oldXp){
+          return !newKeySet[String(oldXp)] &&
+                 Object.prototype.hasOwnProperty.call(obj, String(oldXp));
+        });
+      });
+    }
+    function savedMilestoneValue(obj, m, idx){
+      if(!isPlainObject(obj)) return undefined;
+      var key = legacyKeys ? String(OLD_MILESTONE_XPS[idx]) : String(m.xp);
+      return obj[key];
+    }
     if(isPlainObject(s.milestoneChoices)){
-      MILESTONES.forEach(function(m){
-        var c = s.milestoneChoices[String(m.xp)];
+      MILESTONES.forEach(function(m, idx){
+        var c = savedMilestoneValue(s.milestoneChoices, m, idx);
         var idx = null, date = "";
         if(typeof c === "number") idx = c;
         else if(isPlainObject(c)){
@@ -725,6 +757,10 @@
     if(isPlainObject(s.positions)){
       Object.keys(DEFAULT_POSITIONS).forEach(function(key){
         var pos = s.positions[key];
+        if(legacyKeys && key !== "resident"){
+          var mi = MILESTONES.findIndex(function(m){ return String(m.xp) === key; });
+          if(mi >= 0) pos = s.positions[String(OLD_MILESTONE_XPS[mi])];
+        }
         if(isPlainObject(pos) && typeof pos.x === "number" && typeof pos.y === "number" &&
            isFinite(pos.x) && isFinite(pos.y)){
           out.positions[key] = clampPosition(key, pos.x, pos.y);
@@ -781,6 +817,15 @@
   }
 
   function milestoneChoice(m){ return state.milestoneChoices[String(m.xp)] || null; }
+  // 島レベルは、置いた物の数+1。色を選んで置いた物は、必要経験値が
+  // あとから上がっても島から消えない。
+  function placedCount(){
+    return MILESTONES.filter(function(m){
+      var c = milestoneChoice(m);
+      return c && c.placed !== false;
+    }).length;
+  }
+  function islandLevel(){ return placedCount() + 1; }
   function pendingMilestones(xp){
     return MILESTONES.filter(function(m){ return xp >= m.xp && !milestoneChoice(m); });
   }
@@ -873,7 +918,7 @@
       var c = milestoneChoice(m);
       if(!c) return;
       var color = m.colors[c.choice];
-      if(m.xp === 750){
+      if(m.xp === 2600){
         document.querySelectorAll("[data-rainbow-idx]").forEach(function(el){
           el.setAttribute("stroke", color.value[Number(el.getAttribute("data-rainbow-idx"))]);
         });
@@ -891,20 +936,22 @@
     document.querySelectorAll(".grow").forEach(function(g){
       var need = Number(g.getAttribute("data-xp"));
       var m = MILESTONES.filter(function(x){ return x.xp === need; })[0];
-      // 色を選ぶまでは島に出さない（レベルや経験値の表示は従来どおり）
-      g.classList.toggle("on", xp >= need && !!milestoneChoice(m));
+      // 色を選ぶまでは島に出さない。選んで置いた物は、必要経験値に
+      // 届いていなくても（バランス調整後でも）そのまま残る。
+      g.classList.toggle("on", !!m && !!milestoneChoice(m));
     });
-    var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
-    var next = MILESTONES.filter(function(m){ return xp < m.xp; })[0];
-    var prevXp = unlocked > 0 ? MILESTONES[unlocked - 1].xp : 0;
-    document.getElementById("levelLabel").textContent = "島レベル " + (unlocked + 1);
+    // 次の目標は、まだ置いていない（色を選んでいない）最初の物
+    var next = MILESTONES.filter(function(m){ return !milestoneChoice(m); })[0];
+    document.getElementById("levelLabel").textContent = "島レベル " + islandLevel();
     document.getElementById("xpLabel").innerHTML = "経験値 <b>" + xp + "</b>";
     document.getElementById("xpBar").style.width = next
-      ? Math.min(100, Math.max(0, (xp - prevXp) / (next.xp - prevXp) * 100)) + "%"
+      ? Math.min(100, Math.max(0, xp / next.xp * 100)) + "%"
       : "100%";
-    document.getElementById("nextNote").textContent = next
-      ? "あと " + (next.xp - xp) + " で「" + next.label + "」ができるよ"
-      : "島はすっかり育ちました。ここからは、のんびり増やしていけます。";
+    document.getElementById("nextNote").textContent = !next
+      ? "島はすっかり育ちました。ここからは、のんびり増やしていけます。"
+      : xp >= next.xp
+        ? "「" + next.label + "」ができました。色を選んでね"
+        : "あと " + (next.xp - xp) + " で「" + next.label + "」ができるよ";
 
     var now = new Date();
     var wearsHat = now.getMonth() === 11 && now.getDate() <= 25;
@@ -912,6 +959,25 @@
     document.getElementById("islandScene").setAttribute("aria-label",
       wearsHat ? state.islandName + "と、サンタ帽子をかぶった住人の" + state.residentName
                : state.islandName + "と、住人の" + state.residentName);
+  }
+
+  // タスク1個の小さな報酬: 住人のとなりに♥がふわっと出て消える
+  var heartTimer = null;
+  function popHeart(){
+    if(window.matchMedia &&
+       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var el = document.getElementById("heartPop");
+    if(!el) return;
+    el.hidden = false;
+    el.classList.remove("show");
+    // アニメーションを最初から流し直す
+    void el.getBoundingClientRect();
+    el.classList.add("show");
+    clearTimeout(heartTimer);
+    heartTimer = setTimeout(function(){
+      el.classList.remove("show");
+      el.hidden = true;
+    }, 1450);
   }
 
   function taskIcon(name){
@@ -977,7 +1043,7 @@
         btn.addEventListener("click", function(){
           var before = totalXp();
           state.completions.push({date: todayStr(), taskId: task.id, taskName: task.name, xp: TASK_XP});
-          save(); render();
+          save(); render(); popHeart();
           var after = totalXp();
           var grown = MILESTONES.filter(function(m){ return before < m.xp && after >= m.xp; })[0];
           toast(grown ? "「" + grown.label + "」ができました。色を選んでね。+" + TASK_XP + "経験値"
@@ -1037,7 +1103,7 @@
         var before = totalXp();
         if(!state.restraintPauses[task.id]) state.restraintPauses[task.id] = {};
         state.restraintPauses[task.id][t] = (state.restraintPauses[task.id][t] || 0) + 1;
-        save(); render();
+        save(); render(); popHeart();
         var gained = totalXp() - before;
         toast(gained > 0 ? task.name + "、しなかった。+" + gained + "経験値"
                          : task.name + "、しなかった。記録に残しました。");
@@ -1355,8 +1421,7 @@
   // SNS投稿用: 前日にできたこと・しなかった回数・増えた物を、島名とURLつきで組み立てる
   function buildYesterdayPostText(date, url){
     var xp = totalXp();
-    var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
-    var lines = [state.islandName + "（島レベル" + (unlocked + 1) + "・経験値" + xp + "）"];
+    var lines = [state.islandName + "（島レベル" + islandLevel() + "・経験値" + xp + "）"];
 
     var names = [], unknownDone = 0;
     state.completions.filter(function(c){ return c.date === date; }).forEach(function(c){
@@ -1422,6 +1487,8 @@
       clone.querySelectorAll(".bob,.resident,.wave,.placeable").forEach(function(g){
         g.removeAttribute("class");
       });
+      var heart = clone.querySelector("#heartPop");
+      if(heart && heart.parentNode) heart.parentNode.removeChild(heart);
       var hat = clone.querySelector("#santaHat");
       if(hat){
         if(hat.hidden) hat.setAttribute("style", "display:none");
@@ -1443,8 +1510,7 @@
           ctx.drawImage(img, 0, 96, 800, 208);
           URL.revokeObjectURL(svgUrl);
           var xp = totalXp();
-          var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
-          var label = state.islandName + "　島レベル" + (unlocked + 1) + "・経験値" + xp;
+          var label = state.islandName + "　島レベル" + islandLevel() + "・経験値" + xp;
           ctx.font = "800 34px 'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif";
           var w = Math.min(760, ctx.measureText(label).width + 44);
           ctx.fillStyle = "rgba(13,33,41,.72)";
@@ -1563,9 +1629,8 @@
 
   document.getElementById("shareBtn").addEventListener("click", function(){
     var xp = totalXp();
-    var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
     var lines = [
-      state.islandName + "（島レベル" + (unlocked + 1) + "、経験値" + xp + "）",
+      state.islandName + "（島レベル" + islandLevel() + "、経験値" + xp + "）",
       "住人は" + state.residentName + "。",
       "最近の物語:"
     ];
