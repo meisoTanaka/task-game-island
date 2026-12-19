@@ -30,7 +30,14 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:24px;
     padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
   .island-card{padding:0;overflow:hidden;border:none;border-radius:28px}
-  .island-scene{display:block;width:100%;height:auto}
+  .island-scene{display:block;width:100%;height:auto;touch-action:none;cursor:grab;
+    user-select:none;-webkit-user-select:none}
+  .island-scene.panning{cursor:grabbing}
+  .island-hint{padding:7px 14px;font-size:.8rem;color:var(--muted);background:var(--card);
+    text-align:center}
+  .placeable{cursor:grab}
+  .placeable.dragging{cursor:grabbing;filter:drop-shadow(0 6px 6px rgba(13,33,41,.45))}
+  .placeable.placing{filter:drop-shadow(0 0 7px rgba(255,217,112,.95))}
   .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
   .level{font-weight:800;font-size:1.3rem}
   .xp{color:var(--muted);font-size:1rem}
@@ -125,7 +132,7 @@
   footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px;padding:0 8px}
   .grow{opacity:0;transform:scale(.55);transform-origin:center;transform-box:fill-box;
     transition:opacity .55s ease,transform .55s ease;pointer-events:none}
-  .grow.on{opacity:1;transform:scale(1);animation:island-pop .6s ease}
+  .grow.on{opacity:1;pointer-events:auto;transform:scale(1);animation:island-pop .6s ease}
   @keyframes island-pop{0%{transform:scale(.55)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
   .bob{animation:island-bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes island-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -157,6 +164,9 @@
     <h2 id="rewardTitle"></h2>
     <p id="rewardText"></p>
     <div class="color-choices" id="colorChoices"></div>
+    <div class="row" id="placeLaterRow" hidden>
+      <button type="button" class="ghost small" id="placeLaterBtn">あとで置く（いつもの場所に置く）</button>
+    </div>
     <p class="subnote" id="rewardNote"></p>
   </section>
 
@@ -168,7 +178,7 @@
   </section>
 
   <section class="card island-card" aria-label="島">
-    <svg class="island-scene" id="islandScene" viewBox="0 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
+    <svg class="island-scene" id="islandScene" viewBox="300 0 400 260" role="img" aria-label="育っていく島と、住人のメイスター">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#a8ddef"/><stop offset="1" stop-color="#dff4f2"/>
@@ -184,18 +194,20 @@
           <stop offset="1" stop-color="#FFD0B4"/>
         </linearGradient>
       </defs>
-      <rect x="0" y="0" width="400" height="260" fill="url(#sky)"/>
+      <rect x="0" y="0" width="1000" height="260" fill="url(#sky)"/>
       <g class="grow" data-xp="750" fill="none" stroke-linecap="round">
         <path d="M45 205 A165 165 0 0 1 375 205" data-rainbow-idx="0" stroke="#f28b82" stroke-width="8" opacity=".7"/>
         <path d="M58 205 A152 152 0 0 1 362 205" data-rainbow-idx="1" stroke="#ffd970" stroke-width="8" opacity=".7"/>
         <path d="M71 205 A139 139 0 0 1 349 205" data-rainbow-idx="2" stroke="#7cc48c" stroke-width="8" opacity=".7"/>
         <path d="M84 205 A126 126 0 0 1 336 205" data-rainbow-idx="3" stroke="#6db3d8" stroke-width="8" opacity=".7"/>
       </g>
-      <circle cx="340" cy="44" r="33" fill="#ffd970" opacity=".3"/>
-      <circle cx="340" cy="44" r="21" fill="#ffd970"/>
+      <circle cx="640" cy="44" r="33" fill="#ffd970" opacity=".3"/>
+      <circle cx="640" cy="44" r="21" fill="#ffd970"/>
       <g fill="#ffffff" opacity=".95">
-        <ellipse cx="72" cy="46" rx="34" ry="13"/><ellipse cx="97" cy="40" rx="24" ry="11"/>
-        <ellipse cx="242" cy="32" rx="28" ry="10" opacity=".8"/>
+        <ellipse cx="110" cy="42" rx="36" ry="13"/><ellipse cx="138" cy="36" rx="24" ry="11"/>
+        <ellipse cx="372" cy="46" rx="34" ry="13"/><ellipse cx="397" cy="40" rx="24" ry="11"/>
+        <ellipse cx="542" cy="32" rx="28" ry="10" opacity=".8"/>
+        <ellipse cx="850" cy="50" rx="38" ry="13"/><ellipse cx="880" cy="43" rx="25" ry="11"/>
       </g>
       <g class="grow" data-xp="550"><g class="bob">
         <path d="M112 26 q20 -13 32 4 q9 15 -6 28 l-20 0 q-15 -15 -6 -32Z" fill="#f28bb4" data-color-xp="550"/>
@@ -203,11 +215,14 @@
         <path d="M121 60 L127 72 M140 60 L134 72" stroke="#8a5a3b" stroke-width="2"/>
         <rect x="124" y="72" width="13" height="10" rx="2" fill="#a9744f"/>
       </g></g>
-      <rect x="0" y="205" width="400" height="55" fill="url(#sea)"/>
+      <rect x="0" y="205" width="1000" height="55" fill="url(#sea)"/>
       <g class="wave" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
-        <path d="M16 226 q9 -6 18 0 q9 6 18 0"/>
-        <path d="M330 240 q9 -6 18 0 q9 6 18 0"/>
-        <path d="M40 248 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M36 228 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M316 226 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M630 240 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M340 248 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M880 232 q9 -6 18 0 q9 6 18 0"/>
+        <path d="M140 244 q9 -6 18 0 q9 6 18 0"/>
       </g>
       <g class="grow" data-xp="160">
         <ellipse cx="368" cy="222" rx="30" ry="10" fill="#f6e3b4"/>
@@ -215,8 +230,14 @@
         <path d="M318 218 Q342 202 362 216" data-color-xp="160" data-color-attr="stroke" stroke="#c96f4a" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M330 212 v8 M344 209 v9" stroke="#a9744f" stroke-width="3" stroke-linecap="round"/>
       </g>
-      <ellipse cx="205" cy="216" rx="152" ry="27" fill="#f6e3b4"/>
-      <path d="M78 208 Q105 128 205 122 Q305 128 332 208 Z" fill="url(#hill)"/>
+      <ellipse cx="500" cy="216" rx="455" ry="27" fill="#f6e3b4"/>
+      <path d="M78 208 Q190 122 500 118 Q810 122 922 208 Z" fill="url(#hill)"/>
+      <g stroke="#5cb87c" stroke-width="2.5" stroke-linecap="round" opacity=".8">
+        <path d="M150 196 q2 -8 6 -11 M158 197 q-1 -8 -5 -11"/>
+        <path d="M760 192 q2 -8 6 -11 M768 193 q-1 -8 -5 -11"/>
+        <path d="M860 202 q2 -8 6 -11 M868 203 q-1 -8 -5 -11"/>
+        <path d="M240 206 q2 -8 6 -11 M248 207 q-1 -8 -5 -11"/>
+      </g>
       <g class="grow" data-xp="400">
         <path d="M104 196 q2 -28 -3 -42 M102 172 q-12 -8 -20 -10 M103 166 q10 -11 20 -15" stroke="#7a4e30" stroke-width="6" fill="none" stroke-linecap="round"/>
         <circle cx="100" cy="140" r="25" fill="#f6b8cf" data-color-xp="400"/>
@@ -271,9 +292,9 @@
         <path d="M303 143 L315 131 L327 143Z" fill="#5a6b66"/>
       </g>
       <g>
-        <path d="M205 196 q0 -11 2 -16" stroke="#3d9660" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M207 181 q-12 -8 -18 -2 q6 9 18 2Z" fill="#5cb87c"/>
-        <path d="M207 181 q10 -10 18 -4 q-5 10 -18 4Z" fill="#7cc48c"/>
+        <path d="M505 196 q0 -11 2 -16" stroke="#3d9660" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M507 181 q-12 -8 -18 -2 q6 9 18 2Z" fill="#5cb87c"/>
+        <path d="M507 181 q10 -10 18 -4 q-5 10 -18 4Z" fill="#7cc48c"/>
       </g>
       <g class="grow" data-xp="20">
         <g stroke="#4da96b" stroke-width="1.8"><path d="M118 214v-6M142 219v-6M196 220v-6M232 219v-6M262 216v-6M288 213v-6"/></g>
@@ -318,6 +339,7 @@
         </g>
       </g>
     </svg>
+    <div class="island-hint">島はドラッグで見回せます。物や住人は長押しでつかんで移動できます。</div>
   </section>
 
   <section class="card" aria-label="島レベル">
@@ -507,6 +529,40 @@
   ];
   var DEFAULT_ISLAND_NAME = "わたしの島";
   var DEFAULT_RESIDENT_NAME = "メイスター";
+  // 島の世界は横1000。表示枠は400幅で、カメラをずらして見回す。
+  // 既定位置は、広げる前の島（横400）を中央に置いたときの場所。
+  var WORLD_WIDTH = 1000, VIEW_WIDTH = 400, WORLD_HEIGHT = 260;
+  var DEFAULT_POSITIONS = {
+    "10": {x:424, y:196}, "20": {x:503, y:214}, "40": {x:517, y:200},
+    "70": {x:561, y:213}, "110": {x:615, y:212}, "160": {x:655, y:222},
+    "220": {x:575, y:198}, "300": {x:380, y:240}, "400": {x:402, y:196},
+    "550": {x:428, y:82}, "750": {x:510, y:205}, "1000": {x:507, y:172},
+    "resident": {x:467, y:207}
+  };
+  // 置ける範囲。陸地の物は陸地、海の物は海、空の物は空。
+  function positionRange(key){
+    if(key === "160" || key === "300") return {minX:60, maxX:940, minY:206, maxY:246};
+    if(key === "550") return {minX:60, maxX:940, minY:45, maxY:125};
+    if(key === "750") return {minX:200, maxX:800, minY:165, maxY:220};
+    return {minX:95, maxX:905, minY:140, maxY:220};
+  }
+  function clampPosition(key, x, y){
+    var r = positionRange(key);
+    var d = DEFAULT_POSITIONS[key] || {x:500, y:200};
+    if(typeof x !== "number" || !isFinite(x)) x = d.x;
+    if(typeof y !== "number" || !isFinite(y)) y = d.y;
+    return {
+      x: Math.round(Math.min(r.maxX, Math.max(r.minX, x))),
+      y: Math.round(Math.min(r.maxY, Math.max(r.minY, y)))
+    };
+  }
+  // 指の動きの区別: 小さい移動で短ければタップ、大きく動けばドラッグ（パン）
+  function gestureDecision(dx, dy, durationMs){
+    var dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist <= 8 && durationMs <= 400) return "tap";
+    if(dist > 8) return "drag";
+    return "hold";
+  }
   var MINIMUM_CHIPS = ["開くだけ", "1問だけ", "1行だけ", "5分だけ",
                        "紙を出すだけ", "置くだけ", "1ページだけ", "少しだけ"];
   var AI_PROMPT = [
@@ -570,7 +626,8 @@
       guideDismissed: !!existed,
       islandName: DEFAULT_ISLAND_NAME,
       residentName: DEFAULT_RESIDENT_NAME,
-      milestoneChoices: {}
+      milestoneChoices: {},
+      positions: {}
     };
     if(!isPlainObject(s)) return out;
     if(Array.isArray(s.tasks)){
@@ -655,7 +712,19 @@
         }
         if(typeof idx === "number" && isFinite(idx) && Math.floor(idx) === idx &&
            idx >= 0 && idx < m.colors.length){
-          out.milestoneChoices[String(m.xp)] = {choice: idx, date: date};
+          var entry = {choice: idx, date: date};
+          // placed が無い旧データは、既定位置に置かれているものとして扱う
+          if(isPlainObject(c) && c.placed === false) entry.placed = false;
+          out.milestoneChoices[String(m.xp)] = entry;
+        }
+      });
+    }
+    if(isPlainObject(s.positions)){
+      Object.keys(DEFAULT_POSITIONS).forEach(function(key){
+        var pos = s.positions[key];
+        if(isPlainObject(pos) && typeof pos.x === "number" && typeof pos.y === "number" &&
+           isFinite(pos.x) && isFinite(pos.y)){
+          out.positions[key] = clampPosition(key, pos.x, pos.y);
         }
       });
     }
@@ -712,6 +781,90 @@
   function pendingMilestones(xp){
     return MILESTONES.filter(function(m){ return xp >= m.xp && !milestoneChoice(m); });
   }
+  // 色を選んだが、まだ置く場所を決めていない報酬
+  function unplacedMilestones(){
+    return MILESTONES.filter(function(m){
+      var c = milestoneChoice(m);
+      return c && c.placed === false;
+    });
+  }
+  var placingXp = null;
+  function placingMilestone(){
+    var list = unplacedMilestones();
+    if(placingXp !== null){
+      var cur = list.filter(function(m){ return m.xp === placingXp; })[0];
+      if(cur) return cur;
+    }
+    return list[0] || null;
+  }
+  function positionOf(key){
+    var pos = state.positions[key];
+    if(pos) return clampPosition(key, pos.x, pos.y);
+    var d = DEFAULT_POSITIONS[key];
+    return {x:d.x, y:d.y};
+  }
+  // 完全に重なったら少しずらす
+  function avoidOverlap(key, pos){
+    var out = {x:pos.x, y:pos.y};
+    for(var i = 0; i < 8; i++){
+      var hit = Object.keys(DEFAULT_POSITIONS).some(function(k){
+        if(k === key) return false;
+        var other = positionOf(k);
+        return Math.abs(other.x - out.x) < 16 && Math.abs(other.y - out.y) < 12;
+      });
+      if(!hit) break;
+      out = clampPosition(key, out.x + 26, out.y);
+    }
+    return out;
+  }
+  function finishPlacement(m, pos){
+    var c = milestoneChoice(m);
+    if(!c) return;
+    state.positions[String(m.xp)] = avoidOverlap(String(m.xp),
+      clampPosition(String(m.xp), pos.x, pos.y));
+    c.placed = true;
+    placingXp = null;
+    save(); render();
+    toast(state.islandName + "に「" + m.label + "」を置いた！");
+  }
+
+  // 物と住人を、位置を動かせる外側グループで包む。
+  // 内側の出現アニメーション（.grow）と transform が競合しないようにするため。
+  var cameraX = 300;
+  function wrapPlaceables(){
+    var ns = "http://www.w3.org/2000/svg";
+    document.querySelectorAll(".grow[data-xp]").forEach(function(g){
+      if(g.parentNode.classList && g.parentNode.classList.contains("placeable")) return;
+      var wrap = document.createElementNS(ns, "g");
+      wrap.setAttribute("class", "placeable");
+      wrap.setAttribute("data-place", g.getAttribute("data-xp"));
+      g.parentNode.insertBefore(wrap, g);
+      wrap.appendChild(g);
+    });
+    var resident = document.querySelector(".resident");
+    if(resident && !(resident.parentNode.classList &&
+                     resident.parentNode.classList.contains("placeable"))){
+      var rwrap = document.createElementNS(ns, "g");
+      rwrap.setAttribute("class", "placeable");
+      rwrap.setAttribute("data-place", "resident");
+      resident.parentNode.insertBefore(rwrap, resident);
+      rwrap.appendChild(resident);
+    }
+  }
+  function applyPositions(){
+    var placing = placingMilestone();
+    document.querySelectorAll(".placeable").forEach(function(wrap){
+      var key = wrap.getAttribute("data-place");
+      var pos = positionOf(key);
+      var d = DEFAULT_POSITIONS[key];
+      wrap.setAttribute("transform",
+        "translate(" + (pos.x - d.x) + " " + (pos.y - d.y) + ")");
+      wrap.classList.toggle("placing", !!placing && String(placing.xp) === key);
+    });
+    var scene = document.getElementById("islandScene");
+    cameraX = Math.min(WORLD_WIDTH - VIEW_WIDTH, Math.max(0, cameraX));
+    scene.setAttribute("viewBox", cameraX + " 0 " + VIEW_WIDTH + " " + WORLD_HEIGHT);
+  }
   function applyMilestoneColors(){
     MILESTONES.forEach(function(m){
       var c = milestoneChoice(m);
@@ -731,6 +884,7 @@
 
   function renderIsland(xp){
     applyMilestoneColors();
+    applyPositions();
     document.querySelectorAll(".grow").forEach(function(g){
       var need = Number(g.getAttribute("data-xp"));
       var m = MILESTONES.filter(function(x){ return x.xp === need; })[0];
@@ -956,6 +1110,20 @@
 
   function renderReward(xp){
     var card = document.getElementById("rewardCard");
+    var placing = placingMilestone();
+    if(placing){
+      card.hidden = false;
+      document.getElementById("rewardTitle").textContent =
+        "「" + placing.label + "」を置く場所をタップしてね";
+      document.getElementById("rewardText").textContent =
+        "島をドラッグして見回して、開いている場所をタップすると、そこに置けます。" +
+        "あとから長押しで移動もできます。";
+      document.getElementById("colorChoices").innerHTML = "";
+      document.getElementById("placeLaterRow").hidden = false;
+      document.getElementById("rewardNote").textContent = "";
+      return;
+    }
+    document.getElementById("placeLaterRow").hidden = true;
     var pending = pendingMilestones(xp);
     if(pending.length === 0){ card.hidden = true; return; }
     var m = pending[0];
@@ -979,9 +1147,13 @@
       btn.title = color.name;
       btn.setAttribute("aria-label", m.label + "の" + m.part + "を" + color.name + "にする");
       btn.addEventListener("click", function(){
-        state.milestoneChoices[String(m.xp)] = {choice: idx, date: todayStr()};
+        state.milestoneChoices[String(m.xp)] =
+          {choice: idx, date: todayStr(), placed: false};
+        placingXp = m.xp;
         save(); render();
-        toast(state.islandName + "に「" + m.label + "」が現れた！");
+        toast("色が決まった！置く場所をタップしてね。");
+        var scene = document.getElementById("islandScene");
+        if(scene.scrollIntoView) scene.scrollIntoView({behavior:"smooth", block:"center"});
       });
       wrap.appendChild(btn);
     });
@@ -1155,7 +1327,8 @@
     var data = (isPlainObject(parsed) && isPlainObject(parsed.data)) ? parsed.data : parsed;
     if(!isPlainObject(data) ||
        !(Array.isArray(data.tasks) || Array.isArray(data.completions) || isPlainObject(data.pauses) ||
-         Array.isArray(data.restraintTasks) || isPlainObject(data.restraintPauses))){
+         Array.isArray(data.restraintTasks) || isPlainObject(data.restraintPauses) ||
+         isPlainObject(data.milestoneChoices) || isPlainObject(data.positions))){
       toast("読み込めませんでした。タスクゲームの記録ではないようです。");
       return;
     }
@@ -1231,8 +1404,10 @@
       var scene = document.getElementById("islandScene");
       var clone = scene.cloneNode(true);
       clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      clone.setAttribute("width", "800");
-      clone.setAttribute("height", "520");
+      clone.setAttribute("width", "1000");
+      clone.setAttribute("height", "260");
+      // 投稿画像は島全体が入るようにする
+      clone.setAttribute("viewBox", "0 0 " + WORLD_WIDTH + " " + WORLD_HEIGHT);
       clone.removeAttribute("class");
       clone.removeAttribute("id");
       // 外部CSSは画像に含まれないので、表示状態をインラインで固定する
@@ -1241,7 +1416,7 @@
         g.setAttribute("style", on ? "opacity:1" : "opacity:0");
         g.removeAttribute("class");
       });
-      clone.querySelectorAll(".bob,.resident,.wave").forEach(function(g){
+      clone.querySelectorAll(".bob,.resident,.wave,.placeable").forEach(function(g){
         g.removeAttribute("class");
       });
       var hat = clone.querySelector("#santaHat");
@@ -1257,7 +1432,12 @@
           var canvas = document.createElement("canvas");
           canvas.width = 800; canvas.height = 520;
           var ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, 800, 520);
+          var skyGrad = ctx.createLinearGradient(0, 0, 0, 520);
+          skyGrad.addColorStop(0, "#a8ddef");
+          skyGrad.addColorStop(1, "#dff4f2");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, 800, 520);
+          ctx.drawImage(img, 0, 96, 800, 208);
           URL.revokeObjectURL(svgUrl);
           var xp = totalXp();
           var unlocked = MILESTONES.filter(function(m){ return xp >= m.xp; }).length;
@@ -1409,6 +1589,109 @@
     }
   });
 
+  document.getElementById("placeLaterBtn").addEventListener("click", function(){
+    var m = placingMilestone();
+    if(!m) return;
+    finishPlacement(m, positionOf(String(m.xp)));
+  });
+
+  // 島の操作: ドラッグでパン、タップで配置、長押しでつかんで移動
+  function initIslandPointer(){
+    var scene = document.getElementById("islandScene");
+    var gesture = null;
+    function worldPoint(e){
+      var rect = scene.getBoundingClientRect();
+      return {
+        x: cameraX + (e.clientX - rect.left) / rect.width * VIEW_WIDTH,
+        y: (e.clientY - rect.top) / rect.height * WORLD_HEIGHT,
+        scale: VIEW_WIDTH / rect.width
+      };
+    }
+    scene.addEventListener("pointerdown", function(e){
+      if(gesture) return;
+      var target = e.target && e.target.closest
+        ? e.target.closest(".placeable") : null;
+      var key = target ? target.getAttribute("data-place") : null;
+      // 置かれていない物（未解放・色未選択）はつかめない
+      if(key && key !== "resident"){
+        var m = MILESTONES.filter(function(x){ return String(x.xp) === key; })[0];
+        if(!m || !milestoneChoice(m)) key = null;
+      }
+      var wp = worldPoint(e);
+      gesture = {
+        pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+        startCamera: cameraX, startTime: Date.now(),
+        key: key, wrap: key ? target : null,
+        grabDx: key ? positionOf(key).x - wp.x : 0,
+        grabDy: key ? positionOf(key).y - wp.y : 0,
+        mode: "maybe", timer: null
+      };
+      try{ scene.setPointerCapture(e.pointerId); }catch(err){}
+      // 配置モード中は移動させず、パンとタップだけにする
+      if(key && !placingMilestone()){
+        gesture.timer = setTimeout(function(){
+          if(!gesture || gesture.mode !== "maybe") return;
+          gesture.mode = "drag-object";
+          if(gesture.wrap) gesture.wrap.classList.add("dragging");
+          toast(key === "resident"
+            ? state.residentName + "をつかんだ。そのまま動かしてね。"
+            : "つかんだ。そのまま動かしてね。");
+        }, 400);
+      }
+    });
+    scene.addEventListener("pointermove", function(e){
+      if(!gesture || e.pointerId !== gesture.pointerId) return;
+      var dx = e.clientX - gesture.startX;
+      var dy = e.clientY - gesture.startY;
+      if(gesture.mode === "maybe" &&
+         gestureDecision(dx, dy, Date.now() - gesture.startTime) === "drag"){
+        gesture.mode = "pan";
+        if(gesture.timer){ clearTimeout(gesture.timer); gesture.timer = null; }
+        scene.classList.add("panning");
+      }
+      if(gesture.mode === "pan"){
+        var rect = scene.getBoundingClientRect();
+        cameraX = gesture.startCamera - dx * (VIEW_WIDTH / rect.width);
+        cameraX = Math.min(WORLD_WIDTH - VIEW_WIDTH, Math.max(0, cameraX));
+        scene.setAttribute("viewBox",
+          cameraX + " 0 " + VIEW_WIDTH + " " + WORLD_HEIGHT);
+      }else if(gesture.mode === "drag-object"){
+        var wp = worldPoint(e);
+        var pos = clampPosition(gesture.key, wp.x + gesture.grabDx, wp.y + gesture.grabDy);
+        state.positions[gesture.key] = pos;
+        applyPositions();
+      }
+    });
+    function endGesture(e, cancelled){
+      if(!gesture || e.pointerId !== gesture.pointerId) return;
+      var g = gesture;
+      gesture = null;
+      if(g.timer) clearTimeout(g.timer);
+      scene.classList.remove("panning");
+      if(g.wrap) g.wrap.classList.remove("dragging");
+      if(cancelled) return;
+      var dx = e.clientX - g.startX;
+      var dy = e.clientY - g.startY;
+      var decision = gestureDecision(dx, dy, Date.now() - g.startTime);
+      if(g.mode === "drag-object"){
+        state.positions[g.key] = avoidOverlap(g.key, positionOf(g.key));
+        save(); render();
+        toast("置いた。");
+        return;
+      }
+      if(g.mode === "maybe" && decision === "tap"){
+        var placing = placingMilestone();
+        if(placing){
+          finishPlacement(placing, worldPoint(e));
+        }
+      }
+    }
+    scene.addEventListener("pointerup", function(e){ endGesture(e, false); });
+    scene.addEventListener("pointercancel", function(e){ endGesture(e, true); });
+  }
+
+  wrapPlaceables();
+  initIslandPointer();
   render();
 })();
 </script>
