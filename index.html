@@ -84,8 +84,20 @@
     border-radius:12px;flex:1;min-width:140px;background:var(--input);color:var(--ink)}
   .icon-tile{flex:0 0 auto;width:56px;height:56px;border-radius:16px;display:flex;
     align-items:center;justify-content:center;font-size:1.55rem;background:#f5c86e}
-  .task{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);
+  .task{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);
     border:1px solid var(--line);border-radius:22px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .task-sparkle{position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(circle at 72% 50%,rgba(255,217,112,.55),rgba(255,217,112,0) 62%);
+    animation:sparkle-glow .95s ease-out forwards}
+  .sparkle-bit{position:absolute;left:var(--x);top:var(--y);color:#f2c94c;line-height:1;
+    text-shadow:0 0 7px rgba(255,217,112,.95);pointer-events:none;opacity:0;
+    animation:sparkle-fly .95s ease-out forwards;animation-delay:var(--delay)}
+  @keyframes sparkle-glow{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+  @keyframes sparkle-fly{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg)}
+    22%{opacity:1}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(80deg)}
+  }
   .task .icon-tile{width:48px;height:48px;border-radius:14px;font-size:1.35rem;background:var(--accent-soft)}
   .task-main{flex:1;min-width:0}
   .task-name{font-weight:800;word-break:break-word}
@@ -157,6 +169,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .grow,.bob,.resident,.wave,.heart-pop{animation:none!important;transition:none!important}
+    .task-sparkle{display:none!important}
     .bar>div,.toast{transition:none!important}
   }
   @media (max-width:420px){
@@ -995,6 +1008,35 @@
     }, 1450);
   }
 
+  // 「できた」を押したカードの上で、金色の光と星・粒が一瞬散る
+  function sparkleTask(taskId){
+    if(window.matchMedia &&
+       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var row = null;
+    document.querySelectorAll(".task[data-task-id]").forEach(function(el){
+      if(el.dataset.taskId === taskId) row = el;
+    });
+    if(!row) return;
+    var overlay = document.createElement("span");
+    overlay.className = "task-sparkle";
+    overlay.setAttribute("aria-hidden", "true");
+    var marks = ["✦", "✧", "•", "✦", "•"];
+    for(var i = 0; i < 16; i++){
+      var bit = document.createElement("span");
+      bit.className = "sparkle-bit";
+      bit.textContent = marks[i % marks.length];
+      bit.style.setProperty("--x", (18 + Math.random() * 72) + "%");
+      bit.style.setProperty("--y", (18 + Math.random() * 64) + "%");
+      bit.style.setProperty("--dx", (Math.random() * 56 - 28) + "px");
+      bit.style.setProperty("--dy", (Math.random() * -42 - 8) + "px");
+      bit.style.setProperty("--delay", (Math.random() * 0.16) + "s");
+      bit.style.fontSize = (10 + Math.random() * 13) + "px";
+      overlay.appendChild(bit);
+    }
+    row.appendChild(overlay);
+    setTimeout(function(){ overlay.remove(); }, 1150);
+  }
+
   function taskIcon(name){
     var rules = [[/モルフォ|手|描|イラスト|絵/,"🎨"],[/勉強|問題|資格|試験/,"📚"],
       [/パズル|市区町村|地図/,"🗾"],[/歩|ダイエット|運動|走/,"🚶"],
@@ -1022,6 +1064,7 @@
     state.tasks.forEach(function(task){
       var row = document.createElement("div");
       row.className = "task";
+      row.dataset.taskId = task.id;
       var tile = document.createElement("div");
       tile.className = "icon-tile"; tile.setAttribute("aria-hidden","true");
       tile.textContent = taskIcon(task.name);
@@ -1067,7 +1110,7 @@
         btn.addEventListener("click", function(){
           var before = totalXp();
           state.completions.push({date: todayStr(), taskId: task.id, taskName: task.name, xp: TASK_XP});
-          save(); render(); popHeart();
+          save(); render(); popHeart(); sparkleTask(task.id);
           var after = totalXp();
           var grown = MILESTONES.filter(function(m){ return before < m.xp && after >= m.xp; })[0];
           toast(grown ? "「" + grown.label + "」ができました。色を選んでね。+" + TASK_XP + "経験値"
